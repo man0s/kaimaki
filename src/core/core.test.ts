@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import vectors from '../../vectors/diagnose.json';
 import { parseBackup } from '../lib/backup';
+import { fromHash, toLink } from '../lib/share';
 import { upgradeSettings } from '../lib/settings';
-import { diagnose } from './diagnose';
-import { freddoSteps, greekRecipe } from './drinks';
+import { diagnose, type Lever } from './diagnose';
+import { freddoSteps, freddoYield, greekRecipe, timeFor } from './drinks';
 import { findDrift, grindFor, learnGrinder, onGrinder, predictTime } from './grinder';
-import { daysOffRoast, freshness, scale } from './roast';
+import { coffeeLeft, daysOffRoast, freshness, scale } from './roast';
 import { cupTimes, matchTaste, readBlind, readCups } from './senses';
 import type { Bean, Flag, Gear, Recipe, Roast, Shot } from './types';
 
@@ -127,6 +128,8 @@ describe('drinks', () => {
     expect(greekRecipe(1, 'none').sugar).toBe(0);
   });
   it('leaves out the steps you do not need', () => {
+    expect([14, 16, 18, 20].map(freddoYield)).toEqual([35, 40, 45, 50]);
+    expect(freddoSteps('frappe', 'sweet')).toEqual(['mix', 'froth', 'fill', 'sip']);
     expect(freddoSteps('espresso', 'none')).toEqual(['pull', 'shake', 'strain', 'enjoy']);
     expect(freddoSteps('cappuccino', 'sweet')).toEqual(['pull', 'sugar', 'shake', 'strain', 'milk', 'enjoy']);
   });
@@ -181,4 +184,57 @@ describe('drift', () => {
   it('waits for new shots after the grind changed', () => {
     expect(findDrift(shots([30, 31, 30, 25, 24]), { ...next, grind: 2.25 }, fine, null, null)).toBeNull();
   });
+});
+
+describe('did it help', () => {
+  const ask = (avoid: Lever[], taste = { balance: -0.5, strength: 0 }, time = 28) =>
+    diagnose({ recipe: recipe([18, 36, 10, 92]), time, roast: 'medium', taste, flags: [], gear, avoid }).lever;
+  it('tries the next best thing', () => {
+    expect(ask([])).toBe('longer');
+    expect(ask(['longer'])).toBe('hotter');
+    expect(ask(['longer', 'hotter'])).toBe('water');
+    expect(ask(['finer'], undefined, 17)).toBe('longer');
+    expect(ask(['shorter'], { balance: 0.5, strength: 0 })).toBe('cooler');
+  });
+  it('gives up on the recipe when nothing is left', () => {
+    const input = { recipe: recipe([18, 36, 10, null]), time: 28, roast: 'medium' as const, taste: { balance: -0.5, strength: 0 }, flags: [], gear: { ...gear, hasTemp: false } };
+    expect(diagnose({ ...input, avoid: ['longer'] }).why).toBe('triedAll');
+    expect(diagnose({ ...input, recipe: recipe([18, 45, 10, null]) }).why).toBe('atTheEdge');
+    expect(ask(['shorter', 'finer'], { balance: 0, strength: -0.6 })).toBe('water');
+  });
+  it('never doubts a good shot', () => {
+    expect(ask(['longer', 'finer'], { balance: 0, strength: 0 })).toBe('none');
+  });
+});
+
+describe('coffee left', () => {
+  const bean: Bean = { id: 'b', name: 'Pacamara', roast: 'medium', roastedOn: null, createdAt: 0, next: recipe([18, 36, 10, 92]), bag: { grams: 250, at: 100 } };
+  const shot = (at: number, beanId = 'b'): Shot => ({ id: `${at}`, beanId, at, recipe: bean.next, time: 28, taste: null, flags: [] });
+  it('takes off every dose since you weighed it', () => {
+    expect(coffeeLeft(bean, [shot(50), shot(150), shot(160), shot(170, 'other')])).toEqual({ grams: 214, shots: 11 });
+    expect(coffeeLeft({ ...bean, bag: { grams: 10, at: 0 } }, [shot(50)])).toEqual({ grams: 0, shots: 0 });
+    const { bag: _, ...none } = bean;
+    expect(coffeeLeft(none, [])).toBeNull();
+  });
+});
+
+describe('shared recipes', () => {
+  const shared = { name: 'Καφές Ελ Σαλβαδόρ', roast: 'medium' as const, recipe: recipe([18, 40, 2.25, null]), time: 29, grinder: 'Niche' };
+  const hash = (link: string) => link.slice(link.indexOf('#'));
+  it('survive the trip', () => {
+    const link = toLink(shared, 'https://example.org/');
+    expect(link).toMatch(/^https:\/\/example\.org\/#r=[\w-]+$/);
+    expect(fromHash(hash(link))).toEqual(shared);
+  });
+  it('are refused when they make no sense', () => {
+    expect(fromHash('#r=nonsense')).toBeNull();
+    expect(fromHash('#brew')).toBeNull();
+    expect(fromHash(hash(toLink({ ...shared, recipe: recipe([500, 40, 2, null]) }, '')))).toBeNull();
+    expect(fromHash(hash(toLink({ ...shared, roast: 'toString' as Roast }, '')))).toBeNull();
+  });
+});
+
+it('gives a longer shot more time, but not for the first drops', () => {
+  expect(timeFor(29, 36, 36, 5)).toBe(29);
+  expect(timeFor(29, 36, 50, 5)).toBe(38);
 });

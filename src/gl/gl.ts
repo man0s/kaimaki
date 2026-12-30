@@ -93,12 +93,35 @@ class Pace {
   }
 }
 
+/** Notices when only steam and light still move. Then half the frames are enough, which saves battery. */
+class Rest {
+  #from: number[] = [];
+  #still = 0;
+  #skipped = 0;
+
+  skip(uniforms: Uniforms, dt: number): boolean {
+    const now = Object.values(uniforms).flat();
+    if (now.length !== this.#from.length || now.some((v, i) => Math.abs(v - this.#from[i]!) > 0.002)) {
+      this.#from = now;
+      this.#still = 0;
+    } else this.#still += dt;
+    this.#skipped += dt;
+    if (this.#still > 2 && this.#skipped < 0.03) return true;
+    this.#skipped = 0;
+    return false;
+  }
+  get resting() {
+    return this.#still > 2;
+  }
+}
+
 /** Attachment that paints a canvas with one fragment shader. Without WebGL2 the canvas stays empty. */
 export function paint(body: string, uniforms: (dt: number) => Uniforms, quality = 1) {
   return (canvas: HTMLCanvasElement) => {
     const gl = canvas.getContext('webgl2', { antialias: false, powerPreference: 'low-power' });
     if (!gl) return;
     const pace = new Pace();
+    const rest = new Rest();
     let time = 0;
     let stop = () => {};
     const run = () => {
@@ -110,7 +133,11 @@ export function paint(body: string, uniforms: (dt: number) => Uniforms, quality 
         return;
       }
       stop = animate(canvas, (dt) => {
-        pace.frame(dt);
+        if (!calm.matches) time += dt;
+        const values = uniforms(dt);
+        // The size is part of it, so turning the phone never shows a stretched picture.
+        if (rest.skip({ ...values, size: [canvas.clientWidth, canvas.clientHeight] }, dt)) return;
+        if (!rest.resting) pace.frame(dt);
         const scale = Math.min(devicePixelRatio, 2) * quality * pace.scale;
         const w = Math.max(1, Math.round(canvas.clientWidth * scale));
         const h = Math.max(1, Math.round(canvas.clientHeight * scale));
@@ -118,9 +145,8 @@ export function paint(body: string, uniforms: (dt: number) => Uniforms, quality 
           canvas.width = w;
           canvas.height = h;
         }
-        if (!calm.matches) time += dt;
         gl.viewport(0, 0, w, h);
-        use({ res: [w, h], time, ...uniforms(dt) });
+        use({ res: [w, h], time, ...values });
         gl.drawArrays(gl.TRIANGLES, 0, 3);
       });
     };

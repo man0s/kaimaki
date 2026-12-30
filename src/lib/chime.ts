@@ -1,9 +1,56 @@
+import machine from '../sound/machine.m4a?url';
+
 let audio: AudioContext | null = null;
 
 /** Browsers allow sound only after a tap, so call this from the start button. */
 export function allowSound() {
   audio ??= new AudioContext();
   void audio.resume();
+}
+
+/** A real machine: its start, a steady part that can go on for ever, and the switch at the end. In seconds. */
+const TAPE = { loop: 14.04, loopEnd: 17.973, off: 18.013 };
+let tape: Promise<AudioBuffer> | null = null;
+
+/** Plays the machine for as long as the shot runs. Returns the way to stop it. */
+export function machineSound(pre = 0): () => void {
+  if (!audio) return () => {};
+  const ctx = audio;
+  tape ??= fetch(machine).then((r) => r.arrayBuffer()).then((data) => ctx.decodeAudioData(data));
+  let stop = () => {};
+  let over = false;
+  tape.then((buffer) => {
+    if (over) return;
+    const play = (offset: number, loud: number) => {
+      const source = ctx.createBufferSource();
+      const gain = ctx.createGain();
+      source.buffer = buffer;
+      gain.gain.value = loud;
+      source.connect(gain).connect(ctx.destination);
+      source.start(0, offset);
+      return { source, gain: gain.gain };
+    };
+    const at = ctx.currentTime;
+    const run = play(0, pre ? 0.25 : 0.5);
+    run.source.loop = true;
+    run.source.loopStart = TAPE.loop;
+    run.source.loopEnd = TAPE.loopEnd;
+    // Gentler while it only wets the coffee
+    if (pre) run.gain.setTargetAtTime(0.5, at + pre, 0.4);
+    stop = () => {
+      run.gain.cancelScheduledValues(ctx.currentTime);
+      run.gain.setTargetAtTime(0, ctx.currentTime, 0.015);
+      run.source.stop(ctx.currentTime + 0.1);
+      play(TAPE.off, 0.5);
+    };
+  }).catch(() => {
+    tape = null; // Not worth stopping a shot for. It tries again next time.
+  });
+  return () => {
+    if (over) return;
+    over = true;
+    stop();
+  };
 }
 
 /** Soft bell notes, for when both hands are busy. */

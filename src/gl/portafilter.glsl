@@ -64,25 +64,16 @@ vec2 handle(vec3 p) {
   float r = t < 0.13 ? mix(0.052, 0.066, t / 0.13) : 0.078 + 0.050 * sin(clamp((t - 0.13) * 1.35, 0.0, 1.0) * 2.7);
   return vec2((length(a - b * t) - r) * 0.8, t);
 }
-// The group head of the machine, only needed when looking from above
-bool withGroup = false;
-float group(vec3 p) {
-  float l = length(p.xz);
-  float d = smax(l - 0.66, abs(p.y - 2.30) - 0.13, 0.05);
-  return min(d, max(l - 0.50 - 0.02 * smoothstep(0.02, 0.0, abs(p.y - 2.62)), 2.30 - p.y));
-}
 float machinery(vec3 p) {
-  float d = min(min(ringOf(p), basket(p)), min(handle(p).x, wet > 0.001 ? drip(p) : 9.0));
-  return withGroup ? min(d, group(p)) : d;
+  return min(min(ringOf(p), basket(p)), min(handle(p).x, wet > 0.001 ? drip(p) : 9.0));
 }
 
-vec3 portafilter(vec3 c, vec3 o, vec3 d, bool fromAbove) {
+vec3 portafilter(vec3 c, vec3 o, vec3 d) {
   if (machine < 0.01) return c;
-  withGroup = fromAbove;
   o.y -= 2.0 * (1.0 - machine);
   // Skip everything below the lowest drop.
   if (max((o + d * 2.6).y, (o + d * 7.0).y) < TIP - 0.1) return c;
-  float t = fromAbove ? 1.6 : 2.6, s = 1.0, near = 9.0, tn = t;
+  float t = 2.6, s = 1.0, near = 9.0, tn = t;
   for (int i = 0; i < 100; i++) {
     s = machinery(o + d * t);
     if (s < near) { near = s; tn = t; }
@@ -135,15 +126,6 @@ vec3 portafilter(vec3 c, vec3 o, vec3 d, bool fromAbove) {
   return mix(c, k, smoothstep(px, 0.0, near));
 }
 
-// Falling liquid. x: across it, -1 to 1. It is a thin rod, so it bends the light: paler at the edges, with the window running down it.
-vec3 liquid(vec3 body, vec3 edge, float x, float ripple, vec3 d) {
-  vec3 ahead = normalize(vec3(d.x, 0, d.z)), side = vec3(ahead.z, 0, -ahead.x);
-  float z = sqrt(max(0.0, 1.0 - x * x));
-  vec3 n = normalize(side * x - ahead * z + vec3(0, ripple, 0));
-  vec3 k = mix(edge, body, smoothstep(0.15, 0.85, z));
-  k *= 0.50 + 0.62 * max(dot(n, normalize(vec3(-0.62, 0.35, -0.70))), 0.0) + 0.12 * day;
-  return k + min(room(reflect(d, n)), vec3(1.3)) * (0.07 + 0.55 * pow(1.0 - z, 3.0));
-}
 // One thread of espresso around the vertical line through `at`. p: where the ray passes that line. fall: how far it has dropped, ground: where it lands
 vec3 thread(vec3 c, vec3 d, vec3 p, vec2 at, float fall, float ground, float i) {
   fall = max(fall, 0.0);

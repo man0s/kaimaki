@@ -12,14 +12,23 @@
   let roast = $state<Roast>(untrack(() => bean?.roast ?? 'medium'));
   let roastedOn = $state(untrack(() => bean?.roastedOn ?? ''));
 
+  const left = untrack(() => (bean ? app.left(bean)?.grams : undefined));
+  let bag = $state<number | null | undefined>(left);
+
   async function save(e: SubmitEvent) {
     e.preventDefault();
     const details = { name: name.trim(), roast, roastedOn: roastedOn || null };
-    if (bean) await app.saveBean({ ...bean, ...details });
+    // Only a new number starts a new count.
+    const weighed = bag === left ? bean?.bag : bag ? { grams: bag, at: Date.now() } : undefined;
+    if (bean) {
+      const { bag: _, ...rest } = bean;
+      await app.saveBean({ ...rest, ...details, ...(weighed && { bag: weighed }) });
+    }
     else {
       const created: Bean = {
         id: crypto.randomUUID(),
         ...details,
+        ...(weighed && { bag: weighed }),
         createdAt: Date.now(),
         // The grinder number carries over from the last beans: a better guess than none.
         next: { ...startRecipe(roast, app.settings.dose, app.gear), grind: app.bean?.next.grind ?? null },
@@ -43,6 +52,9 @@
   </fieldset>
   <label class="field">{t.beans.roastedOn}
     <input type="date" bind:value={roastedOn} />
+  </label>
+  <label class="field">{t.beans.bag}
+    <input type="number" inputmode="decimal" min="0" max="5000" step="0.5" placeholder="250" bind:value={bag} />
   </label>
   <button class="btn primary">{bean ? t.beans.save : t.beans.add}</button>
 </form>

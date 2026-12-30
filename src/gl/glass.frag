@@ -193,7 +193,7 @@ void main() {
   c = cup(o - g, d, c).rgb;
   c = rim(c, o - g, d);
   c = streams(c, o, d, true);
-  c = portafilter(c, o, d, false);
+  c = portafilter(c, o, d);
 
   color = finish(c + steam(s) * heat);
 }

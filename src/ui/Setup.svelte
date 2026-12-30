@@ -1,9 +1,12 @@
 <script lang="ts">
+  import { onDestroy } from 'svelte';
   import { GRIND_STEPS } from '../core/grinder';
+  import { allowSound, machineSound } from '../lib/chime';
   import { BackupError, parseBackup } from '../lib/backup';
-  import { i18n, LANGUAGES } from '../lib/i18n.svelte';
+  import { i18n, LANGUAGES, type Lang } from '../lib/i18n.svelte';
   import { install } from '../lib/install.svelte';
   import { app } from '../lib/store.svelte';
+  import { saveBackup } from '../lib/save';
   import { theme } from '../lib/theme.svelte';
   import Logo from './Logo.svelte';
   import Stepper from './Stepper.svelte';
@@ -20,12 +23,19 @@
     if (confirm(t.setup.confirmGrinder(nameOf(app.grinder.id)))) void app.removeGrinder(app.grinder.id);
   }
 
-  function download() {
-    const url = URL.createObjectURL(new Blob([JSON.stringify(app.backup(), null, 2)], { type: 'application/json' }));
-    const a = Object.assign(document.createElement('a'), { href: url, download: `kaimaki-${new Date().toISOString().slice(0, 10)}.json` });
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  let quiet = () => {};
+  /** Turning the sound on plays a little of it. */
+  function hear(sound: boolean) {
+    quiet();
+    quiet = () => {};
+    void app.saveSettings({ sound });
+    if (!sound) return;
+    allowSound();
+    const stop = machineSound();
+    const timer = setTimeout(stop, 3000);
+    quiet = () => (clearTimeout(timer), stop());
   }
+  onDestroy(() => quiet());
 
   async function upload(e: Event & { currentTarget: HTMLInputElement }) {
     const input = e.currentTarget;
@@ -44,12 +54,11 @@
 
 <div class="stack">
   <h1>{t.setup.title}</h1>
-  <h2>{t.setup.language}</h2>
-  <div class="choice" role="radiogroup" aria-label={t.setup.language}>
-    {#each LANGUAGES as [lang, name] (lang)}
-      <label {lang}><input type="radio" name="lang" value={lang} checked={i18n.lang === lang} onchange={() => i18n.set(lang)} />{name}</label>
-    {/each}
-  </div>
+  <label class="field">{t.setup.language}
+    <select value={i18n.lang} onchange={async ({ currentTarget: select }) => { await i18n.set(select.value as Lang); select.value = i18n.lang; }}>
+      {#each LANGUAGES as [lang, name] (lang)}<option value={lang} {lang}>{name}</option>{/each}
+    </select>
+  </label>
   <h2>{t.setup.look}</h2>
   <div class="choice" role="radiogroup" aria-label={t.setup.look}>
     {#each [['auto', t.setup.auto], ['light', t.setup.light], ['dark', t.setup.dark]] as const as [value, label] (value)}
@@ -82,6 +91,9 @@
   </div>
   <h2>{t.setup.machine}</h2>
   <label class="check"><input type="checkbox" checked={gear.hasTemp} onchange={(e) => app.saveSettings({ hasTemp: e.currentTarget.checked })} /> {t.setup.canHeat}</label>
+  <label class="check"><input type="checkbox" checked={app.settings.sound ?? false} onchange={(e) => hear(e.currentTarget.checked)} /> {t.setup.sound}</label>
+  <div class="pre"><Stepper row label={t.setup.pre} value={app.pre} step={1} min={0} max={30} unit="s" onchange={(pre) => app.saveSettings({ pre })} /></div>
+  <p class="muted">{t.setup.preText}</p>
   {#if install.ready || install.manual}
     <h2>{t.setup.app}</h2>
     {#if install.ready}<div class="row"><button class="btn" onclick={() => install.ask()}>{t.setup.install}</button></div>
@@ -90,16 +102,19 @@
   <h2>{t.setup.data}</h2>
   <p class="muted">{t.setup.local}</p>
   <div class="row">
-    <button class="btn" onclick={download}>{t.setup.backup}</button>
+    <button class="btn" onclick={saveBackup}>{t.setup.backup}</button>
     <label class="btn file">{t.setup.restore}<input class="hidden" type="file" accept="application/json,.json" onchange={upload} /></label>
   </div>
   <p role="status">{message}</p>
   <Logo />
   <p class="muted">{t.setup.about}</p>
+  <p class="love">{#each t.setup.love.split('♥') as part, i (i)}{#if i}<span>♥</span>{/if}{part}{/each}</p>
   <p><a href="https://github.com/man0s/kaimaki">{t.setup.source}</a></p>
 </div>
 
 <style>
+  .love { font-size: 1.1rem; font-weight: 650; }
+  .love span { color: var(--accent); }
   a { color: var(--accent); }
   .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
   .check { display: flex; gap: 0.6rem; align-items: center; min-height: 2.75rem; }

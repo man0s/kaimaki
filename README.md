@@ -1,11 +1,10 @@
 <div align="center">
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/brand/logo-dark.svg">
-  <img src="docs/brand/logo-light.svg" width="300" alt="Kaimaki">
-</picture>
+<img src="docs/brand/banner.svg" width="640" alt="Kaimaki">
 
-**Better espresso, one change at a time.**
+### Better espresso, less depresso.
+
+Life is bitter enough. Your coffee doesn't have to be.
 
 [![Site](https://github.com/man0s/kaimaki/actions/workflows/site.yaml/badge.svg)](https://github.com/man0s/kaimaki/actions/workflows/site.yaml) [![MIT license](https://img.shields.io/badge/license-MIT-0b6e78)](LICENSE)
 
@@ -36,12 +35,16 @@ The name is the foam on a Greek coffee. A good one means it was made with care.
 | 🌀 **Sour and bitter at once** | The case that confuses most people. It usually means uneven flow, so Kaimaki leaves the recipe alone and works on the puck. |
 | ⚙️ **Learns your grinder** | After a few shots it knows how many seconds one step is worth on *your* grinder. Quarter steps and several grinders are fine. |
 | 🎯 **Dialled in** | Save the shot you settled on and go back to it with one tap. When the beans age and run faster, Kaimaki suggests the next setting. |
+| 🔁 **Did it help?** | After a change it asks whether the shot got better. If not, it goes back and tries something else. |
+| 📈 **Your progress** | See your shots settle between sour and bitter, bean by bean. |
+| 👜 **Coffee left** | Enter the grams in the bag once and see how many shots are left. |
+| 📤 **Share a recipe** | A link or QR code that holds the whole recipe, with no server behind it. |
 | 🥃 **Three-cup test** | One shot in three cups, with a chime for each swap. Taste for yourself what comes first and what comes last. |
 | 🍋 **Sour or bitter?** | A ten-minute exercise with lemon, cocoa and tea, then a blind tasting. |
-| 🧊 **Freddo** | Espresso or cappuccino, step by step, with timers for the frother. |
-| 🔥 **Greek coffee** | Amounts for one to four cups, from sketos to glykos. It remembers when the foam rises on *your* stove and warns you before it does. |
+| 🧊 **Freddo and frappé** | Step by step, with timers for the frother. The double for a freddo goes into your journal. |
+| 🔥 **Greek coffee** | On the stove or in hot sand, for one to four cups, from sketos to glykos. It remembers when the foam rises on *your* stove and warns you before it does. |
 | 📖 **A guide to play with** | Stir a cup, clump a puck, turn a bean, stop a shot too late. |
-| 🌍 **English and Greek** | Light and dark. Works offline. |
+| 🌍 **Twenty languages** | English, Greek, German, Spanish, French, Italian, Dutch, Portuguese, Swedish, Polish, Romanian, Turkish, Ukrainian, Russian, Arabic, Indonesian, Vietnamese, Chinese, Japanese and Korean. Light and dark. Works offline. |
 
 ## Install
 
@@ -87,3 +90,7 @@ Issues and pull requests are welcome, most of all from people who disagree with 
 ## License
 
 [MIT](LICENSE)
+
+The machine sound is a [Breville pulling a double espresso](https://commons.wikimedia.org/wiki/File:Espresso_machine.ogg), recorded by hugh for pdsounds.org and in the public domain.
+
+Made with ♥ and too much Freddo Espresso.

@@ -5,6 +5,7 @@
   import type { Recipe } from '../core/types';
   import { Slosh, type Camera } from '../gl/bar';
   import { pourScene } from '../gl/pour';
+  import { allowSound, machineSound } from '../lib/chime';
   import { i18n } from '../lib/i18n.svelte';
   import { app } from '../lib/store.svelte';
   import { Timer } from '../lib/timer.svelte';
@@ -21,6 +22,8 @@
     timer.cancel();
     app.brewing = false;
   });
+
+  $effect(() => (timer.running && app.settings.sound ? machineSound(app.pre) : undefined));
 
   let reviewing = $state<number | null>(null);
   let keepRatio = $state(true);
@@ -47,6 +50,7 @@
   const many = $derived(app.settings.grinders.length > 1);
   const drift = $derived(bean ? app.drift(bean) : null);
   // Only on the grinder it belongs to. The other one has a number of its own.
+  const left = $derived(bean ? app.left(bean) : null);
   const best = $derived(bean?.best?.grinderId === app.grinder.id ? bean.best : null);
   const strayed = $derived(best && next ? (Object.keys(next) as (keyof Recipe)[]).some((k) => next[k] !== best.recipe[k]) : false);
 
@@ -54,6 +58,7 @@
 
   function start() {
     open = false;
+    if (app.settings.sound) allowSound();
     app.brewing = true;
     timer.start();
   }
@@ -73,7 +78,7 @@
     : open ? { zoom: height < 700 ? 0.5 : 0.72, lift: height < 700 ? 0.6 : 0.44, shift: 0, view: 0.36 }
     : { zoom: height < 700 ? 0.72 : 0.9, lift: height < 700 ? 0.2 : 0.13, shift: 0, view: 0.325 },
   );
-  const scene = pourScene({ timer, slosh, time: () => profile.time, camera: () => goal });
+  const scene = pourScene({ timer, slosh, time: () => profile.time, pre: () => app.pre, camera: () => goal });
 </script>
 
 {#if !bean || !next}
@@ -93,11 +98,12 @@
           {#each app.beans as b (b.id)}<option value={b.id}>{b.name}</option>{/each}
         </select>
         <p>{t.roast[bean.roast]}{#if days !== null}, {t.brew.age(days)}{#if freshness(bean.roast, days) === 'resting'}, {t.brew.resting}{/if}{/if}</p>
+        {#if left && left.shots <= 3}<p>{left.shots > 0 ? t.beans.few(left.shots) : t.beans.empties}</p>{/if}
       </div>
     {/snippet}
 
     {#if timer.running}
-      <Running {timer} note={t.brew.usually(...profile.time)} stop={t.brew.stop} at={t.brew.at(next.yield)} onstop={stop} />
+      <Running {timer} note={t.brew.usually(profile.time[0] + app.pre, profile.time[1] + app.pre)} stop={t.brew.stop} at={t.brew.at(next.yield)} onstop={stop} />
     {:else}
       <button class="values" aria-expanded={open} aria-controls="counter" aria-label={open ? t.brew.closeRecipe : t.brew.openRecipe} onclick={() => (open = !open)}>
         {#if open}<span class="grip"></span>
@@ -129,16 +135,18 @@
             <Stepper row label={t.water} value={next.temp ?? profile.temp[1]} step={1} min={80} max={100} unit="°C" onchange={(v) => set({ temp: v })} />
           {/if}
           <label class="keep"><input type="checkbox" bind:checked={keepRatio} /> {t.brew.keepRatio((next.yield / next.dose).toFixed(1))}</label>
-          {#if expected}<p class="note">{t.brew.expected(Math.round(expected))}</p>{/if}
+          {#if expected}<p class="note">{t.brew.expected(Math.round(expected + app.pre))}</p>{/if}
         </div>
       </div>
       {#if !open && drift}
         <button class="hint" onclick={() => app.followDrift(bean, drift)}>{t.brew.faster(drift.seconds)} <b>{t.brew.grindAt(drift.grind)}</b></button>
       {:else if !open && best && strayed}
         <button class="hint" onclick={() => app.brewAgain(bean, best.recipe, best.grinderId)}><b>{t.brew.back}</b></button>
+      {:else if !open && app.remind}
+        <a class="hint" href="#beans">{t.backup.remind(app.unsaved)}</a>
       {/if}
       <button class="btn primary go" onclick={start}>{t.brew.start}</button>
-      <button class="late" onclick={() => (reviewing = 28)}>{t.brew.already}</button>
+      <button class="late" onclick={() => (reviewing = 28 + app.pre)}>{t.brew.already}</button>
     {/if}
   </Stage>
   {#if reviewing !== null}
@@ -147,10 +155,10 @@
 {/if}
 
 <style>
-  .beans { display: grid; justify-items: end; min-width: 0; line-height: 1.35; }
+  .beans { display: grid; grid-template-columns: minmax(0, 1fr); flex: 1; justify-items: end; min-width: 0; line-height: 1.35; }
   .beans p { color: var(--muted); }
-  select { max-width: 100%; border: 0; padding: 0; background: none; font-weight: 700; text-align: right; text-align-last: right; text-overflow: ellipsis; cursor: pointer; }
-  .step { min-height: 2.75rem; font-size: 0.9rem; color: var(--accent); text-align: left; text-align-last: left; }
+  select { max-width: 100%; border: 0; padding: 0; background: none; font-weight: 700; text-align: end; text-align-last: end; text-overflow: ellipsis; cursor: pointer; }
+  .step { min-height: 2.75rem; font-size: 0.9rem; color: var(--accent); text-align: start; text-align-last: start; }
   option { color: CanvasText; background: Canvas; }
   .grip { place-self: center; width: 3rem; height: 0.3rem; border-radius: 1rem; background: var(--muted); }
   .counter { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows 0.45s cubic-bezier(0.3, 0, 0.1, 1), opacity 0.3s; }
@@ -158,6 +166,7 @@
   .counter > div { overflow: hidden; min-height: 0; }
   .counter > div > :global(* + *) { border-top: 1px solid color-mix(in oklab, var(--ink) 16%, transparent); }
   .add { display: flex; justify-content: space-between; align-items: center; padding-block: 0.35rem; font-weight: 600; }
+  a.hint { color: inherit; }
   .hint { min-height: 2.75rem; padding: 0.3rem 0.5rem; border: 0; background: none; text-align: center; line-height: 1.35; }
   .hint b { color: var(--accent); }
   .keep { display: flex; gap: 0.6rem; align-items: center; min-height: 3rem; }

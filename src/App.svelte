@@ -10,6 +10,7 @@
   import Freddo from './ui/Freddo.svelte';
   import Greek from './ui/Greek.svelte';
   import Guide from './ui/Guide.svelte';
+  import Received from './ui/Received.svelte';
   import Senses from './ui/Senses.svelte';
   import Setup from './ui/Setup.svelte';
 
@@ -26,6 +27,7 @@
 {#if !full}<Background />{/if}
 <main class={{ full }}><View /></main>
 {#if !app.stored}<div class="warn" role="alert">{t.notStored} <button onclick={() => (app.stored = true)}>{t.close}</button></div>{/if}
+{#if app.shared}<Received shared={app.shared} />{/if}
 {#if updateReady && !app.brewing}
   <button class="btn update" onclick={() => update(true)}>{t.update}</button>
 {/if}

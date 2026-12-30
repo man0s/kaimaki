@@ -1,4 +1,4 @@
-import type { Gear, Recipe, Roast } from './types';
+import type { Bean, Gear, Recipe, Roast, Shot } from './types';
 
 export interface RoastProfile {
   /** Yield divided by dose */
@@ -43,4 +43,13 @@ export function daysOffRoast(roastedOn: string | null, now = Date.now()): number
 export function freshness(roast: Roast, days: number): 'resting' | 'ready' | 'fading' {
   const [min, max] = ROASTS[roast].rest;
   return days < min ? 'resting' : days > max ? 'fading' : 'ready';
+}
+
+/** Coffee left in the bag. Counts doses only, so a grinder that keeps some makes it a little less. */
+export function coffeeLeft(bean: Bean, shots: Shot[]): { grams: number; shots: number } | null {
+  if (!bean.bag) return null;
+  const { grams, at } = bean.bag;
+  const used = shots.filter((s) => s.beanId === bean.id && s.at > at).reduce((sum, s) => sum + s.recipe.dose, 0);
+  const left = Math.max(0, round(grams - used, 0.5));
+  return { grams: left, shots: Math.floor(left / bean.next.dose) };
 }

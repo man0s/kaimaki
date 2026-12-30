@@ -9,11 +9,11 @@ export default defineConfig({
     VitePWA({
       // "prompt", not "autoUpdate": a new version must never reload the page mid-shot.
       registerType: 'prompt',
-      workbox: { globPatterns: ['**/*.{js,css,html,svg,png,woff2}'], globIgnores: ['og.png', 'screens/**'] },
+      workbox: { globPatterns: ['**/*.{js,css,html,svg,png,woff2,m4a}'], globIgnores: ['og.png', 'screens/**'] },
       manifest: {
         name: 'Kaimaki: espresso by taste',
         short_name: 'Kaimaki',
-        description: 'Dial in your espresso by taste, one change at a time.',
+        description: 'Better espresso, less depresso. Dial in by taste, one change at a time.',
         id: '/kaimaki/',
         display: 'standalone',
         theme_color: '#0b1b20',

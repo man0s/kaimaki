@@ -8,7 +8,7 @@ export type Lever = 'none' | 'prep' | 'finer' | 'coarser' | 'longer' | 'shorter'
 /** Why a change should help. The words live in src/i18n. */
 export type Why =
   | 'prepAgain' | 'channels' | 'slowSour' | 'fastSour' | 'sourThin' | 'moreWater' | 'moreHeat' | 'atTheEdge' | 'tooLong' | 'drying'
-  | 'fastBitter' | 'heavyBitter' | 'lastGrams' | 'lessHeat' | 'shortAlready' | 'weakShorter' | 'weakFiner' | 'strongLonger' | 'strongCoarser' | 'good';
+  | 'fastBitter' | 'heavyBitter' | 'lastGrams' | 'lessHeat' | 'shortAlready' | 'weakShorter' | 'weakFiner' | 'strongLonger' | 'strongCoarser' | 'triedAll' | 'good';
 export type Note = 'stir' | 'headroom' | 'resting' | 'fading' | 'clean' | 'darkRoast';
 
 export interface Input {
@@ -22,6 +22,8 @@ export interface Input {
   /** The shot before this one was uneven too, so careful prep did not solve it */
   unevenBefore?: boolean;
   model?: GrindModel | null;
+  /** Changes that made it worse lately */
+  avoid?: Lever[];
 }
 
 export interface Diagnosis {
@@ -54,50 +56,43 @@ export function diagnose(input: Input): Diagnosis {
   const canCool = recipe.temp !== null && recipe.temp > temps[0];
   const size = Math.abs(taste.balance) > 0.6 ? 2 : 1;
 
-  const result = (kind: Kind, lever: Lever, why: Why): Diagnosis => ({
-    kind,
-    lever,
-    why,
-    next: apply(input, lever, size),
-    notes: notes(input, kind),
-  });
+  // Every rule that fits, the most likely one first
+  const rules: [Kind, Lever, Why][] = [];
+  const when = (fits: boolean, ...rule: [Kind, Lever, Why]) => void (fits && rules.push(rule));
 
   if (flags.includes('both') || flags.includes('uneven')) {
-    return input.unevenBefore
-      ? result('uneven', 'coarser', 'prepAgain')
-      : result('uneven', 'prep', 'channels');
+    when(!!input.unevenBefore, 'uneven', 'coarser', 'prepAgain');
+    when(true, 'uneven', 'prep', 'channels');
+    when(true, 'uneven', 'coarser', 'prepAgain');
+  } else if (sour) {
+    when(slow, 'uneven', 'coarser', 'slowSour');
+    when(fast, 'under', 'finer', 'fastSour');
+    when(thin && !slow, 'under', 'finer', 'sourThin');
+    when(canLengthen, 'under', 'longer', 'moreWater');
+    when(canHeat, 'under', 'hotter', 'moreHeat');
+    when(true, 'under', 'water', 'atTheEdge');
+  } else if (bitter || flags.includes('drying')) {
+    when(slow, 'over', 'coarser', 'tooLong');
+    when(flags.includes('drying'), 'over', 'coarser', 'drying');
+    when(fast, 'uneven', 'prep', 'fastBitter');
+    when(heavy, 'over', 'coarser', 'heavyBitter');
+    when(canShorten, 'over', 'shorter', 'lastGrams');
+    when(canCool, 'over', 'cooler', 'lessHeat');
+    when(true, 'over', 'coarser', 'shortAlready');
+  } else if (thin) {
+    when(canShorten, 'weak', 'shorter', 'weakShorter');
+    when(true, 'weak', 'finer', 'weakFiner');
+  } else if (heavy) {
+    when(canLengthen, 'strong', 'longer', 'strongLonger');
+    when(true, 'strong', 'coarser', 'strongCoarser');
+  } else {
+    when(true, 'good', 'none', 'good');
   }
 
-  if (sour) {
-    if (slow) return result('uneven', 'coarser', 'slowSour');
-    if (fast) return result('under', 'finer', 'fastSour');
-    if (thin) return result('under', 'finer', 'sourThin');
-    if (canLengthen) return result('under', 'longer', 'moreWater');
-    if (canHeat) return result('under', 'hotter', 'moreHeat');
-    return result('under', 'water', 'atTheEdge');
-  }
-
-  if (bitter || flags.includes('drying')) {
-    if (slow) return result('over', 'coarser', 'tooLong');
-    if (flags.includes('drying')) return result('over', 'coarser', 'drying');
-    if (fast) return result('uneven', 'prep', 'fastBitter');
-    if (heavy) return result('over', 'coarser', 'heavyBitter');
-    if (canShorten) return result('over', 'shorter', 'lastGrams');
-    if (canCool) return result('over', 'cooler', 'lessHeat');
-    return result('over', 'coarser', 'shortAlready');
-  }
-
-  if (thin) {
-    return canShorten
-      ? result('weak', 'shorter', 'weakShorter')
-      : result('weak', 'finer', 'weakFiner');
-  }
-  if (heavy) {
-    return canLengthen
-      ? result('strong', 'longer', 'strongLonger')
-      : result('strong', 'coarser', 'strongCoarser');
-  }
-  return result('good', 'none', 'good');
+  const [kind, lever, reason] = rules.find(([, l]) => !input.avoid?.includes(l)) ?? [rules[0]![0], 'water', 'triedAll'] as const;
+  // Ending up at the water because of what you tried is not the same as a recipe at its limits.
+  const why = lever === 'water' && rules.some(([, l]) => input.avoid?.includes(l)) ? 'triedAll' : reason;
+  return { kind, lever, why, next: apply(input, lever, size), notes: notes(input, kind) };
 }
 
 function apply({ recipe, roast, time, gear, model }: Input, lever: Lever, size: number): Recipe {

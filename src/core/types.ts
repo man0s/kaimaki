@@ -1,3 +1,5 @@
+import type { Lever } from './diagnose';
+
 export type Roast = 'light' | 'medium' | 'dark';
 
 /** Things tasted or seen that a point on the taste map cannot express. */
@@ -33,6 +35,10 @@ export interface Bean {
   best?: Best;
   /** Where these beans were on your other grinders. The current one is in `next`. */
   grinds?: Record<string, number>;
+  /** What was left in the bag, in grams, when you last said so */
+  bag?: { grams: number; at: number };
+  /** The advice you are following. The next shot shows whether it helped. */
+  trying?: { shotId: string; lever: Lever; to: Recipe; grinderId: string };
 }
 
 export interface Best {
@@ -40,7 +46,10 @@ export interface Best {
   time: number;
   grinderId: string;
   shotId: string;
+  pre?: number;
 }
+
+export type Verdict = 'better' | 'same' | 'worse';
 
 export interface Shot {
   id: string;
@@ -53,6 +62,12 @@ export interface Shot {
   flags: Flag[];
   /** Missing on shots from before there could be several grinders */
   grinderId?: string;
+  /** Seconds of pre-infusion, part of `time` */
+  pre?: number;
+  /** Pulled for another drink */
+  drink?: 'freddo';
+  /** The change this shot tried, the shot it came from, and what you thought of it */
+  trial?: { lever: Lever; from: string; verdict: Verdict };
 }
 
 export interface Grinder {

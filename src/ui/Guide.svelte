@@ -62,5 +62,6 @@
   .guide :global(.read) { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 0 1rem; font-variant-numeric: tabular-nums; }
   .guide :global(.read strong) { font-size: 1.25rem; }
   a { display: grid; padding: 1rem 3rem 1rem 1.2rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 5l7 7-7 7' fill='none' stroke='%23789' stroke-width='2.5'/%3E%3C/svg%3E") right 1rem center / 1.4rem no-repeat; color: inherit; text-decoration: none; }
+  :global([dir='rtl']) a { padding-inline: 1.2rem 3rem; background-position: left 1rem center; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M15 5l-7 7 7 7' fill='none' stroke='%23789' stroke-width='2.5'/%3E%3C/svg%3E"); }
   a strong { font-size: 1.15rem; color: var(--accent); }
 </style>

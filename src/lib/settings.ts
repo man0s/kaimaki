@@ -11,6 +11,20 @@ export interface Settings {
   rises?: Record<number, number>;
   /** Cups named correctly out of three in the last blind tasting */
   palate?: number;
+  /** Seconds of pre-infusion */
+  pre?: number;
+  /** Grams of espresso for a freddo */
+  freddo?: number;
+  /** Millilitres of cold milk on a freddo cappuccino */
+  milk?: number;
+  /** Water in ml and coffee in g for one cup of Greek coffee */
+  greek?: { water: number; coffee: number };
+  /** The machine can be heard while a shot runs */
+  sound?: boolean;
+  /** Greek coffee in hot sand instead of on the stove */
+  sand?: boolean;
+  /** When the last backup was saved, or put off */
+  backupAt?: number;
 }
 
 /** Before there could be several grinders, the only one was stored as `gear`. */

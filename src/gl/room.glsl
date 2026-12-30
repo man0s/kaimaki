@@ -61,6 +61,15 @@ vec3 chrome(vec3 m) {
   return c + accent * mix(0.45, 0.10, day) * smoothstep(0.16, 0.05, abs(az - 1.25)) * smoothstep(0.7, 0.5, abs(m.y));
 }
 
+// Falling liquid. x: across it, -1 to 1. It is a thin rod, so it bends the light: paler at the edges, with the window running down it.
+vec3 liquid(vec3 body, vec3 edge, float x, float ripple, vec3 d) {
+  vec3 ahead = normalize(vec3(d.x, 0, d.z)), side = vec3(ahead.z, 0, -ahead.x);
+  float z = sqrt(max(0.0, 1.0 - x * x));
+  vec3 n = normalize(side * x - ahead * z + vec3(0, ripple, 0));
+  vec3 k = mix(edge, body, smoothstep(0.15, 0.85, z));
+  k *= 0.50 + 0.62 * max(dot(n, normalize(vec3(-0.62, 0.35, -0.70))), 0.0) + 0.12 * day;
+  return k + min(room(reflect(d, n)), vec3(1.3)) * (0.07 + 0.55 * pow(1.0 - z, 3.0));
+}
 void camera(float lens, out vec2 s, out vec3 o, out vec3 d) {
   s = (uv * 2.0 - 1.0) * vec2(res.x / res.y, 1.0);
   s -= vec2(shift, lift);

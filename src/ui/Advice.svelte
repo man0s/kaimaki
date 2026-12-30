@@ -1,17 +1,18 @@
 <script lang="ts">
-  import type { Diagnosis } from '../core/diagnose';
-  import type { Recipe } from '../core/types';
   import { change } from '../lib/describe';
   import { i18n } from '../lib/i18n.svelte';
+  import type { Advised } from '../lib/store.svelte';
   import Basket from './tips/Basket.svelte';
   import Compare from './tips/Compare.svelte';
 
-  let { diagnosis, from }: { diagnosis: Diagnosis; from: Recipe } = $props();
+  let { diagnosis }: { diagnosis: Advised } = $props();
   const t = $derived(i18n.t);
+  const from = $derived(diagnosis.from);
   const delta = $derived(change(from, diagnosis.next));
 </script>
 
 <div class="stack">
+  {#if diagnosis.undo}<p><b>{t.levers[diagnosis.undo]}</b>: {t.review.undo(t.share.recipe(from.dose, from.yield, null) + (from.grind === null ? '' : t.beans.atGrind(from.grind)))}</p>{/if}
   <h2 class={{ good: diagnosis.kind === 'good' }}>{t.levers[diagnosis.lever]}</h2>
   {#if delta}
     <p class="delta">
@@ -37,5 +38,5 @@
   .delta > span { color: var(--muted); font-weight: 600; }
   .delta s { font-size: 1.25rem; color: var(--muted); }
   .delta strong { font-size: 2rem; line-height: 1; }
-  ul { margin: 0; padding-left: 1.1rem; display: grid; gap: 0.4rem; }
+  ul { margin: 0; padding-inline-start: 1.1rem; display: grid; gap: 0.4rem; }
 </style>

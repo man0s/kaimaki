@@ -1,9 +1,8 @@
 <script lang="ts">
   import { untrack } from 'svelte';
-  import type { Diagnosis } from '../core/diagnose';
-  import type { Bean, Flag, Shot, Taste } from '../core/types';
+  import type { Bean, Flag, Shot, Taste, Verdict } from '../core/types';
   import { i18n } from '../lib/i18n.svelte';
-  import { app } from '../lib/store.svelte';
+  import { app, type Advised } from '../lib/store.svelte';
   import Advice from './Advice.svelte';
   import Sheet from './Sheet.svelte';
   import Stepper from './Stepper.svelte';
@@ -15,11 +14,15 @@
   let inCup = $state(untrack(() => bean.next.yield));
   let taste = $state<Taste | null>(null);
   let flags = $state<Flag[]>([]);
-  let result = $state<{ shot: Shot; diagnosis: Diagnosis } | null>(null);
+  /** What you changed after the last shot, if this one can tell whether it helped */
+  const trying = untrack(() => app.trying(bean));
+  let verdict = $state<Verdict | null>(null);
+  let result = $state<{ shot: Shot; diagnosis: Advised } | null>(null);
 
   async function save() {
     const shot: Shot = {
-      id: crypto.randomUUID(), beanId: bean.id, at: Date.now(), time, flags: [...flags], grinderId: app.grinder.id,
+      id: crypto.randomUUID(), beanId: bean.id, at: Date.now(), time, flags: [...flags], grinderId: app.grinder.id, ...(app.pre && { pre: app.pre }),
+      ...(trying && verdict && { trial: { lever: trying.lever, from: trying.shotId, verdict } }),
       recipe: { ...bean.next, yield: inCup },
       taste: taste ?? (flags.length ? { balance: 0, strength: 0 } : null),
     };
@@ -31,7 +34,7 @@
 
   async function use() {
     const { shot, diagnosis } = result!;
-    await app.setNext(bean, diagnosis.next);
+    await app.follow(bean, diagnosis);
     if (diagnosis.kind === 'good') await app.setBest(bean, shot);
     onclose();
   }
@@ -39,7 +42,7 @@
 
 <Sheet label={t.review.label} {onclose}>
   {#if result}
-    <Advice diagnosis={result.diagnosis} from={result.shot.recipe} />
+    <Advice diagnosis={result.diagnosis} />
     <button class="btn primary" onclick={use}>{result.diagnosis.kind === 'good' ? t.beans.saveBest : t.review.use}</button>
     <button class="btn plain" onclick={onclose}>{result.diagnosis.kind === 'good' ? t.close : t.review.keep}</button>
   {:else}
@@ -52,6 +55,12 @@
         <label><input type="checkbox" value={flag} bind:group={flags} />{text}</label>
       {/each}
     </div>
+    {#if trying}
+      <fieldset class="choice">
+        <legend>{t.levers[trying.lever]}: {t.review.helped}</legend>
+        {#each ['better', 'same', 'worse'] as const as v (v)}<label><input type="radio" name="verdict" value={v} bind:group={verdict} />{t.review[v]}</label>{/each}
+      </fieldset>
+    {/if}
     <div class="pair">
       <Stepper label={t.time} value={time} step={1} min={1} max={180} unit="s" onchange={(v) => (time = v)} />
       <Stepper label={t.inCup} value={inCup} step={0.5} min={1} max={200} unit="g" onchange={(v) => (inCup = v)} />

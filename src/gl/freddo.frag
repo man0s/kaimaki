@@ -1,6 +1,7 @@
 // A freddo in its glass: ice, cold coffee and a thick foam, and the freddo cup it is frothed in. Needs room.glsl and portafilter.glsl in front of it.
 uniform vec2 tilt;
 uniform float fill, foam, milk, ice, cubesIn, shake; // foam: thickness. milk: 1 for white milk foam. ice: 1 when the cubes have landed. cubesIn: how many
+uniform float straw; // 1 when there is one in the glass
 uniform float whisk, flow; // the frother coming down, and coffee running into the glass
 uniform float stand, tip; // stand: the freddo cup on the table instead of the glass. tip: pouring from it
 
@@ -158,8 +159,12 @@ vec3 freddoCup(vec3 w) {
   return vec3(shell, coffee, cold) * size();
 }
 vec3 aside(vec3 p) { return p - vec3((1.0 - max(stand, tip)) * 6.0, 0, 0); }
+float strawAt(vec3 p) {
+  vec3 a = vec3(-0.10, BASE + 0.08, 0.06), k = vec3(0.42, 1.72, -0.10), q = p - a - vec3(0, (1.0 - straw) * 3.0, 0);
+  return length(q - k * clamp(dot(q, k) / dot(k, k), 0.0, 1.0)) - 0.034;
+}
 float tools(vec3 p) {
-  float d = 9.0;
+  float d = straw > 0.02 ? strawAt(p) : 9.0;
   if (stand + tip > 0.02) { vec3 k = freddoCup(aside(p)); d = min(k.x, min(k.y, k.z)); }
   if (whisk > 0.02) {
     vec3 q = p - vec3(0.02 * sin(time * 30.0) * shake, LOW + 0.30 + (1.0 - whisk) * 2.6, 0);
@@ -173,7 +178,7 @@ float tools(vec3 p) {
 }
 // Opaque tools. behind: only what is on the far side of this distance is hidden by it.
 vec4 tool(vec3 o, vec3 d, float t) {
-  if (whisk < 0.02 && stand < 0.02 && tip < 0.02) return vec4(0, 0, 0, -1);
+  if (whisk < 0.02 && stand < 0.02 && tip < 0.02 && straw < 0.02) return vec4(0, 0, 0, -1);
   for (int i = 0; i < 100; i++) {
     float s = tools(o + d * t);
     if (s < 0.0012) {
@@ -204,6 +209,10 @@ vec4 tool(vec3 o, vec3 d, float t) {
             k = mix(k, flowColor(blond), 0.18 * still * pour * step(0.0, t2) * smoothstep(0.06, 0.0, length(q.xz + m.xz * t2)) * smoothstep(0.40, 0.05, length(q.xz)));
           }
         } else if (f.x < 0.003) k = k * (0.92 + 0.10 * noise(vec2(a.y * 90.0, atan(a.x, a.z) * 2.0))) + 0.06 * (1.0 - day) * (0.6 + light);
+      }
+      if (straw > 0.02 && strawAt(p) < 0.003) {
+        float stripe = smoothstep(0.42, 0.5, abs(fract(p.y * 3.2 + atan(p.z, p.x) * 0.16) - 0.5) * 2.0);
+        k = mix(accent, vec3(0.94), stripe) * (0.45 + 0.65 * max(dot(n, normalize(vec3(-0.5, 0.6, -0.6))), 0.0) + 0.15 * day) + room(reflect(d, n)) * 0.06;
       }
       return vec4(k, t);
     }
@@ -250,25 +259,18 @@ vec3 falling(vec3 c, vec3 o, vec3 d, bool below) {
   return mix(c, k, smoothstep(1.0, 1.0 - min(0.6, 0.0045 / w), abs(x)));
 }
 
-// The portafilter hangs lower than over the espresso glass, and a little smaller, so the cup stays in view.
-const float SCALE = 0.86, LOWER = 0.10;
-vec3 toMachine(vec3 p) { return (p + vec3(0, LOWER, 0)) / SCALE; }
-// Espresso from the basket down to the coffee in the cup. at: where the ray met something solid, or -1
+// Espresso falling into the cup from above the picture. at: where the ray met something solid, or -1
 vec3 pulled(vec3 c, vec3 o, vec3 d, float at) {
   if (pour < 0.01) return c;
-  float g = gather(), top = (TIP + 0.12) * SCALE - LOWER, ground = LOW + inPot() * size();
-  for (int i = 0; i < 4; i++) {
-    if (i > 0 && g > 0.995) break;
-    vec2 from = strand(i) * SCALE, q = o.xz - from;
-    float t = -dot(q, d.xz) / dot(d.xz, d.xz);
-    vec3 p = o + d * t;
-    if (p.y > top || p.y < ground || (at > 0.0 && t > at + 0.03)) continue;
-    c = thread(c, d, p, from, top - p.y, ground, float(i));
-  }
-  return c;
+  vec2 from = 0.006 * vec2(sin(time * 1.7), cos(time * 1.3)), q = o.xz - from;
+  float t = -dot(q, d.xz) / dot(d.xz, d.xz), ground = LOW + inPot() * size();
+  vec3 p = o + d * t;
+  if (p.y < ground || (at > 0.0 && t > at + 0.03)) return c;
+  return thread(c, d, p, from, 2.2 - p.y, ground, 0.0);
 }
 
-vec4 cup(vec3 o, vec3 d, vec3 back) {
+// solid: a straw or frother standing in the glass, with its distance, or -1
+vec4 cup(vec3 o, vec3 d, vec3 back, vec4 solid) {
   vec2 a = crossOuter(o, d);
   if (a.x > a.y) return vec4(back, 0);
   vec3 in1 = o + d * a.x, out1 = o + d * a.y;
@@ -315,6 +317,7 @@ vec4 cup(vec3 o, vec3 d, vec3 back) {
         c = mix(head, mid, smoothstep(edge - soft * 0.4, edge + soft * 0.6 + 0.002, depth));
       }
     }
+    if (solid.w > 0.0 && solid.w > b.x && solid.w < (wet ? t0 + 0.01 : t1)) c = solid.rgb;
     // Ice above the drink
     float dry = findCube(o, d, b.x, fromTop && wet ? t0 : (wet ? b.x : t1));
     if (dry > 0.0 && milk < 0.3) c = iceColor(o + d * dry, d, c);
@@ -362,17 +365,18 @@ void main() {
   if (d.y < 0.0) {
     vec3 p = o + d * t, k = table(p);
     vec3 m = reflect(d, vec3(0, 1, 0)), from = p + vec3(0, 0.002, 0);
-    vec4 image = stand > 0.5 ? vec4(k, 0) : cup(from + away, m, k);
+    vec4 image = stand > 0.5 ? vec4(k, 0) : cup(from + away, m, k, vec4(-1));
     if (stand > 0.5) { vec4 pot = tool(from, m, 0.02); if (pot.w > 0.0) image = vec4(pot.rgb, 1); }
     k = mix(k, image.rgb, image.a * 0.30 * exp(-1.1 * max(0.0, length(p.xz) - 0.4)));
     c = mix(k, c, smoothstep(0.6, 5.0, p.z));
   }
-  c = rim(cup(o + away, d, c).rgb, o + away, d);
   vec4 solid = tool(o, d, 2.2);
-  if (solid.w > 0.0) c = solid.rgb;
+  bool inGlass = stand + tip < 0.02 && solid.w > 0.0, above = inGlass && (o + d * solid.w).y > TOP;
+  c = rim(cup(o + away, d, c, inGlass && !above ? solid : vec4(-1)).rgb, o + away, d);
+  if (solid.w > 0.0 && (!inGlass || above)) c = solid.rgb;
   c = pulled(c, o, d, solid.w);
   c = vessel(c, o, d, solid.w);
   c = falling(c, o, d, false);
   c += steam(s + vec2(0, 0.30)) * 0.8 * machine * smoothstep(0.0, 0.08, fill);
-  color = finish(portafilter(c, toMachine(o), d, true));
+  color = finish(c);
 }

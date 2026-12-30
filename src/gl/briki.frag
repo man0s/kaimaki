@@ -1,5 +1,6 @@
 // Greek coffee: a copper briki on a small flame, then a cup with its kaimaki. Needs room.glsl in front of it.
 uniform float close, rise, fire, serve, stir, tip; // close: foam covering the coffee. rise: foam climbing. tip: the pot pouring into the cup. serve: 1 shows the cup alone
+uniform float sand, heat; // sand: 1 for a tray of hot sand instead of the gas hob. heat: the sand is hot
 
 const float BASE = -0.46, LIP = 0.62;
 
@@ -91,14 +92,32 @@ vec2 hob(vec3 p) {
   arm = min(arm, length(vec2(r - 0.92, p.y + 0.815)) - 0.024);
   return vec2(cap, arm);
 }
+// The stream leaves the lip sideways, speeds up, thins out and ripples.
+float jetX(float y) { return -0.49 - 0.062 * sqrt(clamp((0.575 - y) / 0.65, 0.0, 1.0)); }
+float jetWide(float y) {
+  float fall = max(0.0, 0.575 - y), along = sqrt(fall + 0.02);
+  float w = (0.034 / sqrt(1.0 + 1.6 * fall) + 0.016 * exp(-fall * 14.0)) * (1.0 + 0.40 * smoothstep(0.05, 0.6, fall) * (noise(vec2(along * 11.0 - time * 6.5, 3.0)) - 0.5));
+  return w + 0.022 * exp((-0.055 - y) * 45.0);
+}
+// Hot sand in a wide copper pan. The briki stands deep in it and pushes up a small rim.
+float dune(vec2 p) {
+  float r = length(p);
+  return -0.27 + 0.055 * exp(-pow((r - 0.76) * 7.0, 2.0)) + 0.035 * (noise(p * 5.0 + 3.0) - 0.5) + 0.010 * noise(p * 19.0);
+}
+vec2 sandPan(vec3 p) {
+  float r = length(p.xz), R = 1.10 + 0.06 * smoothstep(-0.80, -0.18, p.y);
+  float body = smax((r - R) * 0.95, FLOOR + 0.01 - p.y, 0.08);
+  float pan = max(max(body, -(body + 0.03)), p.y + 0.18) - 0.008;
+  return vec2(pan, max((p.y - dune(p.xz)) * 0.75, body + 0.02));
+}
 float jet(vec3 p) { // coffee running from the lip into the cup
   if (tip < 0.9 || serve > 0.5) return 9.0;
   vec2 lip = vec2(-0.49, 0.575);
   float fall = clamp((lip.y - p.y) / 0.65, 0.0, 1.0);
-  return max(length(vec2(p.x - lip.x + 0.05 * sqrt(fall), p.z)) - mix(0.038, 0.022, fall), max(p.y - lip.y, -0.12 - p.y)) * 0.8;
+  return max(length(vec2(p.x - jetX(p.y), p.z)) - jetWide(p.y), max(p.y - lip.y, -0.12 - p.y)) * 0.7;
 }
 const float SPOUT = 0.56;
-// Distance and what it belongs to: 0 copper, 1 coffee, 2 brass, 3 wood, 4 burner, 5 grate, 6 spoon, 7 porcelain, 8 coffee in the cup, 9 stream
+// Distance and what it belongs to: 0 copper, 1 coffee, 2 brass, 3 wood, 4 burner, 5 grate, 6 spoon, 7 porcelain, 8 coffee in the cup, 9 stream, 10 pan, 11 sand
 vec2 scene(vec3 p) {
   vec2 best = vec2(9.0, 0.0);
 #define PUT(d, id) { float k_ = d; if (k_ < best.x) best = vec2(k_, id); }
@@ -107,8 +126,8 @@ vec2 scene(vec3 p) {
     vec4 k = pot(a, p.y - SPOUT);
     PUT(k.x, 0.0) PUT(k.y, 1.0) PUT(k.z, 2.0) PUT(k.w, 3.0) PUT(spoon(a), 6.0) PUT(jet(p), 9.0)
     vec3 h = p + vec3((serve + tip) * 6.0, 0, 0);
-    vec2 g = hob(h);
-    PUT(g.x, 4.0) PUT(g.y, 5.0)
+    if (sand > 0.5) { vec2 g = sandPan(h); PUT(g.x, 10.0) PUT(g.y, 11.0) }
+    else { vec2 g = hob(h); PUT(g.x, 4.0) PUT(g.y, 5.0) }
   }
   if (serve + tip > 0.02) { vec2 k = demitasse(cupPlace(p)); PUT(k.x, 7.0) PUT(k.y, 8.0) }
   return best;
@@ -165,7 +184,20 @@ vec3 shade(vec3 p, vec3 d, vec3 n, float id) {
   vec3 key = normalize(vec3(-0.55, 0.75, -0.45)), m = reflect(d, n);
   float light = max(dot(n, key), 0.0), fresnel = pow(1.0 - max(dot(-d, n), 0.0), 5.0), ao = shadeIn(p, n);
   vec3 a = potPlace(p), b = cupPlace(p);
-  if (id > 8.5) return vec3(0.15, 0.065, 0.028) * (0.5 + 0.8 * light) + room(m) * 0.12;
+  if (id > 10.5) {
+    vec3 h = p + vec3((serve + tip) * 6.0, 0, 0);
+    float grain = hash(floor(h.xz * 150.0)), r = length(h.xz);
+    vec3 c = mix(vec3(0.46, 0.34, 0.21), vec3(0.82, 0.68, 0.49), 0.35 + 0.4 * noise(h.xz * 7.0) + 0.45 * (grain - 0.5));
+    c *= (0.30 + 0.80 * light + 0.12 * day) * mix(0.35, 1.0, ao);
+    return c + vec3(0.75, 0.22, 0.04) * heat * exp(-pow((r - 0.60) * 4.0, 2.0)) * (0.16 + 0.10 * noise(h.xz * 6.0 + time * 0.4));
+  }
+  if (id > 9.5) return metal(d, n, vec3(0.88, 0.50, 0.32), key, 0.30) * mix(0.40, 1.0, ao);
+  if (id > 8.5) {
+    // Greek coffee is thick with fine grounds: dark, with amber edges
+    float x = clamp((p.x - jetX(p.y)) / jetWide(p.y), -1.0, 1.0), ripple = noise(vec2(p.y * 9.0 + time * 7.0, 2.0)) - 0.5;
+    float streak = noise(vec2(x * 2.0, p.y * 6.0 + time * 6.0));
+    return liquid(mix(vec3(0.085, 0.036, 0.016), vec3(0.26, 0.125, 0.055), smoothstep(0.35, 0.8, streak)), vec3(0.42, 0.20, 0.08), x, ripple * 0.5, d);
+  }
   if (id > 7.5) {
     vec3 c = kaimaki(b.xz, 0.50, 1.0) * (0.55 + 0.55 * light);
     c *= 0.55 + 0.45 * smoothstep(0.0, 0.12, cupRadius(-0.055) - length(b.xz));
@@ -242,6 +274,7 @@ vec3 table(vec3 p) {
   float shade = max(smoothstep(1.15, 0.55, length(a.xz)), smoothstep(1.15, 0.80, length(cupPlace(p).xz)));
   // The shadow of the handle
   shade = max(shade, 0.6 * smoothstep(0.16, 0.02, abs(a.z + 0.32 * (a.x - 0.5))) * smoothstep(0.6, 1.0, a.x) * smoothstep(2.5, 1.9, a.x));
+  if (sand > 0.5) shade = max(shade, smoothstep(1.55, 1.05, length(a.xz)));
   c *= 1.0 - mix(0.75, 0.35, day) * shade;
   float R = length(a.xz);
   return c + vec3(0.05, 0.16, 0.45) * fire * exp(-R * R * 2.2) * mix(0.55, 0.25, day);
@@ -274,5 +307,5 @@ void main() {
     hit = tn;
   }
   c += flames(o, d, min(hit, floorAt));
-  color = finish(c + steam(s + vec2(0, 0.1)) * (0.25 + 0.75 * max(close * fire, serve)));
+  color = finish(c + steam(s + vec2(0, 0.1)) * (0.25 + 0.75 * max(close * max(fire, heat), serve)));
 }

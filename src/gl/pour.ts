@@ -16,21 +16,24 @@ interface Options {
   slosh: Slosh;
   /** The usual shortest and longest time for this roast */
   time: () => readonly [number, number];
+  /** Seconds of pre-infusion, before the pump gives full pressure */
+  pre?: () => number;
   camera: () => Camera;
   /** Times at which a new cup slides in */
   swaps?: () => readonly number[];
 }
 
 /** The espresso scene: a bottomless portafilter pouring into a glass, driven by the shot timer. */
-export function pourScene({ timer, slosh, time, camera: goal, swaps = () => [] }: Options) {
+export function pourScene({ timer, slosh, time, pre = () => 0, camera: goal, swaps = () => [] }: Options) {
   let level = swaps().length ? EMPTY : FULL, pour = 0, wet = 0, machine = 0, blond = 0.6, cup = 0, swap = 1;
   let camera: Camera | null = null;
   return paint(room + portafilter + glass, (dt) => {
     const on = timer.running;
     const near = (value: number, to: number, speed: number) => value + (to - value) * (1 - Math.exp(-speed * dt));
     const [min, max] = time();
+    const elapsed = Math.max(0, timer.elapsed - pre());
     const cuts = swaps();
-    const run = Math.max(0, timer.elapsed - SOAK);
+    const run = Math.max(0, elapsed - SOAK);
 
     let slide = 0;
     let target = Math.min(0.5, EMPTY + (FULL - EMPTY) * Math.pow(run / ((min + max) / 2 - SOAK), 0.72));
@@ -48,14 +51,14 @@ export function pourScene({ timer, slosh, time, camera: goal, swaps = () => [] }
         const t = swap < 0.5 ? swap * 2 : 2 - swap * 2;
         slide = 2.8 * t * t * (swap < 0.5 ? 1 : -1);
       }
-      const from = cup ? cuts[cup - 1]! : SOAK;
+      const from = cup ? cuts[cup - 1]! : SOAK + pre();
       target = swap < 0.5 ? level : EMPTY + 0.45 * Math.pow(Math.max(0, timer.elapsed - from) / 9, 0.72);
       if (!on) target = timer.elapsed ? level : EMPTY;
     } else if (!on) target = FULL;
 
     level = near(level, target, on ? 7 : 2.5);
     pour = near(pour, on ? Math.min(1, run / 3) : 0, 6);
-    wet = on ? Math.max(0, Math.min(1, (timer.elapsed - 1.8) / 4.2)) : near(wet, 0, 6);
+    wet = on ? Math.max(0, Math.min(1, (elapsed - 1.8) / 4.2)) : near(wet, 0, 6);
     machine = near(machine, on ? 1 : 0, 5);
     blond = near(blond, on ? Math.min(1, run / (max * 1.1 - SOAK)) : 0.6, 4);
     const to = goal();

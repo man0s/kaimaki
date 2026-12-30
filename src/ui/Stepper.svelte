@@ -84,7 +84,7 @@
   button { height: 2.75rem; border: 0; border-radius: 99rem; background: none; font-size: 1.5rem; line-height: 1; color: var(--accent); touch-action: manipulation; user-select: none; -webkit-user-select: none; transition: scale 0.35s var(--spring); }
   button:active { scale: 0.8; }
   button:disabled { opacity: 0.3; }
-  .value { display: flex; justify-content: center; align-items: baseline; gap: 0.15rem; min-width: 0; }
+  .value { direction: ltr; display: flex; justify-content: center; align-items: baseline; gap: 0.15rem; min-width: 0; }
   input {
     field-sizing: content; min-width: 1.5ch; max-width: 100%; border: 0; padding: 0; background: none; text-align: center;
     font-size: 1.5rem; font-weight: 700; font-variant-numeric: tabular-nums;

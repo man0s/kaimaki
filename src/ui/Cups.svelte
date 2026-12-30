@@ -1,15 +1,14 @@
 <script lang="ts">
   import { onDestroy } from 'svelte';
-  import type { Diagnosis } from '../core/diagnose';
   import { predictTime } from '../core/grinder';
   import { ROASTS } from '../core/roast';
   import { cupTimes, matchTaste, readCups, type Match, type Sense } from '../core/senses';
   import type { Shot } from '../core/types';
   import { Slosh, type Camera } from '../gl/bar';
   import { pourScene } from '../gl/pour';
-  import { allowSound, chime } from '../lib/chime';
+  import { allowSound, chime, machineSound } from '../lib/chime';
   import { i18n } from '../lib/i18n.svelte';
-  import { app } from '../lib/store.svelte';
+  import { app, type Advised } from '../lib/store.svelte';
   import { Timer } from '../lib/timer.svelte';
   import Advice from './Advice.svelte';
   import BeanForm from './BeanForm.svelte';
@@ -26,7 +25,7 @@
   let sheet = $state<'taste' | 'short' | null>(null);
   let said = $state<(Sense | null)[]>([null, null, null]);
   let read = $state<ReturnType<typeof readCups> | null>(null);
-  let result = $state<{ shot: Shot; diagnosis: Diagnosis } | null>(null);
+  let result = $state<{ shot: Shot; diagnosis: Advised } | null>(null);
 
   const bean = $derived(app.bean);
   const profile = $derived(ROASTS[bean?.roast ?? 'medium']);
@@ -36,7 +35,7 @@
     const learned = model && bean.next.grind !== null ? predictTime(model, bean.next.grind, bean.next.yield, app.gear) : null;
     return Math.max(18, Math.min(60, learned ?? (profile.time[0] + profile.time[1]) / 2));
   });
-  const times = $derived(cupTimes(total));
+  const times = $derived(cupTimes(total).map((at) => at + app.pre) as [number, number, number]);
   const cup = $derived(times.slice(0, 2).filter((at) => timer.elapsed >= at).length);
   const left = $derived(Math.ceil(times[cup]! - timer.elapsed));
 
@@ -46,6 +45,7 @@
   });
   // One bell for each swap, three to stop
   let rung = 0;
+  $effect(() => (timer.running && app.settings.sound ? machineSound(app.pre) : undefined));
   $effect(() => {
     if (!timer.running) return;
     const due = times.filter((at) => timer.elapsed >= at).length;
@@ -69,14 +69,14 @@
   }
   async function match(which: Match) {
     if (!bean) return;
-    const shot: Shot = { id: crypto.randomUUID(), beanId: bean.id, at: Date.now(), time: Math.round(timer.elapsed), recipe: { ...bean.next }, grinderId: app.grinder.id, ...matchTaste(which) };
+    const shot: Shot = { id: crypto.randomUUID(), beanId: bean.id, at: Date.now(), time: Math.round(timer.elapsed), recipe: { ...bean.next }, grinderId: app.grinder.id, ...(app.pre && { pre: app.pre }), ...matchTaste(which) };
     await app.addShot(shot);
     const diagnosis = app.diagnose(shot);
     if (diagnosis) result = { shot, diagnosis };
   }
   async function use() {
     if (bean && result) {
-      await app.setNext(bean, result.diagnosis.next);
+      await app.follow(bean, result.diagnosis);
       if (result.diagnosis.kind === 'good') await app.setBest(bean, result.shot);
     }
     sheet = null;
@@ -89,7 +89,7 @@
     : timer.running ? (height < 700 ? { zoom: 0.74, lift: 0.14, shift: 0, view: -0.09 } : { zoom: 0.94, lift: 0, shift: 0, view: -0.09 })
     : { zoom: height < 700 ? 0.5 : 0.72, lift: height < 700 ? 0.5 : 0.36, shift: 0, view: 0.36 },
   );
-  const scene = pourScene({ timer, slosh, time: () => profile.time, camera: () => goal, swaps: () => [times[0], times[1]] });
+  const scene = pourScene({ timer, slosh, time: () => profile.time, pre: () => app.pre, camera: () => goal, swaps: () => [times[0], times[1]] });
 </script>
 
 {#if !bean}
@@ -123,7 +123,7 @@
 {:else if sheet === 'taste'}
   <Sheet label={t.cups.title} onclose={() => (sheet = null)}>
     {#if result}
-      <Advice diagnosis={result.diagnosis} from={result.shot.recipe} />
+      <Advice diagnosis={result.diagnosis} />
       <p class="muted">{t.cups.saved}</p>
       <button class="btn primary" onclick={use}>{result.diagnosis.kind === 'good' ? t.beans.saveBest : t.review.use}</button>
       <button class="btn plain" onclick={() => (sheet = null)}>{result.diagnosis.kind === 'good' ? t.close : t.review.keep}</button>
