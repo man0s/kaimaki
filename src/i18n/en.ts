@@ -186,10 +186,10 @@ export const en = {
   freddo: {
     kind: 'Kind', espresso: 'Espresso', cappuccino: 'Cappuccino', start: 'Make a freddo', milk: 'Milk', ice: 'Ice', full: 'Full glass',
     steps: {
-      pull: ['Pull a double', 'Your usual recipe. Use the scale, and let it drop into the mixing cup.'],
+      pull: ['Pull a double', 'Your usual recipe. Use the scale, and let it drop into the freddo cup.'],
       sugar: ['Sugar goes in now', 'It dissolves in hot coffee, but not in cold.'],
-      shake: ['Froth it with ice', 'Two or three cubes in the mixing cup, then the frother until it is cold and thick.'],
-      ice: ['Pour over fresh ice', 'Fill the glass with new cubes first. The melted ones would water it down.'],
+      shake: ['Froth it with ice', 'Two or three cubes in the cup, then the frother until it is cold and thick.'],
+      strain: ['Strain it over fresh ice', 'Fill the glass with new cubes, then pour through the strainer of the cup. The half-melted ice stays behind instead of watering it down.'],
       milk: ['Froth cold milk', '100 ml straight from the fridge, until it is thick but still pours. Then spoon it on top.'],
       enjoy: ['Freddo', 'Thick foam, cold to the last sip. Do not stir a cappuccino: drink through the milk.'],
     } satisfies Record<FreddoStep, readonly [string, string]>,

@@ -108,7 +108,7 @@ describe('drinks', () => {
     expect(greekRecipe(1, 'none').sugar).toBe(0);
   });
   it('leaves out the steps you do not need', () => {
-    expect(freddoSteps('espresso', 'none')).toEqual(['pull', 'shake', 'ice', 'enjoy']);
-    expect(freddoSteps('cappuccino', 'sweet')).toEqual(['pull', 'sugar', 'shake', 'ice', 'milk', 'enjoy']);
+    expect(freddoSteps('espresso', 'none')).toEqual(['pull', 'shake', 'strain', 'enjoy']);
+    expect(freddoSteps('cappuccino', 'sweet')).toEqual(['pull', 'sugar', 'shake', 'strain', 'milk', 'enjoy']);
   });
 });

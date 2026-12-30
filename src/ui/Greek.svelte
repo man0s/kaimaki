@@ -29,7 +29,7 @@
       const [title, text] = t.greek.steps[id];
       return {
         title,
-        text: id === 'mix' ? `${amounts}. ${text}` : text!,
+        text: id === 'mix' ? `${amounts.replace(/\.$/, '')}. ${text}` : text!,
         clock:
           id === 'heat' ? { kind: 'up', note: rose ? t.greek.last(clock(rose)) : t.greek.first, stop: t.greek.rising, start: t.greek.light, soon: rose ? Math.max(20, rose - 25) : 110, soonNote: t.greek.watch }
           : id === 'settle' ? { kind: 'down', seconds: SETTLE, start: t.greek.settle }
@@ -43,19 +43,21 @@
 
   let width = $state(390), height = $state(844);
   const wide = $derived(width / height > 0.9);
-  let close = 1, rise = 0.15, fire = 0, serve = 0, stir = 0, zoom = 0.7;
+  let close = 1, rise = 0.15, fire = 0, serve = 0, stir = 0, tip = 0, zoom = 0.7;
   const scene = paint(room + shader, (dt) => {
     const near = (value: number, to: number, speed: number) => value + (to - value) * (1 - Math.exp(-speed * dt));
     const heating = now === 'heat' && timer.running;
     // Foam closes over most of the usual time, and climbs only near the end.
     const part = heating ? timer.elapsed / (rose ?? 150) : 0;
     close = near(close, !now ? 1 : now === 'mix' ? 0 : heating ? Math.min(1, Math.max(0, part - 0.15) / 0.7) : now === 'heat' ? 0 : 1, 3);
-    rise = near(rise, !now ? 0.15 : heating ? Math.min(0.9, Math.max(0, part - 0.72) * 2.6) : now === 'pour' ? 0.75 : 0, 2);
+    rise = near(rise, !now ? 0.15 : heating ? Math.min(0.9, Math.max(0, part - 0.72) * 2.6) : 0, 2);
     fire = near(fire, heating || !now ? 1 : 0, 5);
     serve = near(serve, now === 'settle' || now === 'enjoy' ? 1 : 0, 4);
     stir = near(stir, now === 'mix' ? 1 : 0, 4);
-    zoom = near(zoom, wide ? 0.85 : height < 700 ? 0.46 : 0.74, 6);
-    return { zoom, lift: wide ? 0 : height < 700 ? 0.38 : 0.32, shift: wide ? -0.42 : 0, view: 0.68, close, rise, fire, serve, stir, spin: 0, ...bar() };
+    tip = near(tip, now === 'pour' ? 1 : 0, 3);
+    const pouring = now === 'pour';
+    zoom = near(zoom, wide ? (pouring ? 0.62 : 0.72) : height < 700 ? (pouring ? 0.36 : 0.43) : pouring ? 0.52 : 0.68, 4);
+    return { zoom, lift: wide ? 0 : height < 700 ? 0.38 : 0.32, shift: wide ? -0.42 : 0, view: 0.6, close, rise, fire, serve, stir, tip, spin: 0, ...bar() };
   }, 0.8);
 </script>
 

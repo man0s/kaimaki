@@ -12,13 +12,13 @@ export function greekRecipe(cups: number, sweetness: Sweetness): GreekRecipe {
 }
 
 export type FreddoKind = 'espresso' | 'cappuccino';
-export type FreddoStep = 'pull' | 'sugar' | 'shake' | 'ice' | 'milk' | 'enjoy';
+export type FreddoStep = 'pull' | 'sugar' | 'shake' | 'strain' | 'milk' | 'enjoy';
 /** Seconds for the steps that run on a clock */
 export const FREDDO_TIME = { shake: 20, milk: 30 } as const;
 export const FREDDO_MILK = 100; // ml, cold
 
 export function freddoSteps(kind: FreddoKind, sweetness: Sweetness): FreddoStep[] {
-  return ['pull', ...(sweetness === 'none' ? [] : ['sugar' as const]), 'shake', 'ice', ...(kind === 'cappuccino' ? ['milk' as const] : []), 'enjoy'];
+  return ['pull', ...(sweetness === 'none' ? [] : ['sugar' as const]), 'shake', 'strain', ...(kind === 'cappuccino' ? ['milk' as const] : []), 'enjoy'];
 }
 
 /** Seconds of rest before drinking, so the grounds sink */
