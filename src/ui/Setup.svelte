@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { Gear } from '../core/types';
+  import { GRIND_STEPS } from '../core/grinder';
   import { BackupError, parseBackup } from '../lib/backup';
   import { i18n, LANGUAGES } from '../lib/i18n.svelte';
   import { install } from '../lib/install.svelte';
@@ -10,8 +10,15 @@
 
   const t = $derived(i18n.t);
   let message = $state('');
-  const gear = $derived(app.settings.gear);
-  const set = (change: Partial<Gear>) => app.saveSettings({ gear: { ...gear, ...change } });
+  const gear = $derived(app.gear);
+  const grinders = $derived(app.settings.grinders);
+  const nameOf = (id: string) => {
+    const i = grinders.findIndex((g) => g.id === id);
+    return grinders[i]?.name || t.setup.nth(i + 1);
+  };
+  function removeGrinder() {
+    if (confirm(t.setup.confirmGrinder(nameOf(app.grinder.id)))) void app.removeGrinder(app.grinder.id);
+  }
 
   function download() {
     const url = URL.createObjectURL(new Blob([JSON.stringify(app.backup(), null, 2)], { type: 'application/json' }));
@@ -50,17 +57,31 @@
     {/each}
   </div>
   <h2>{t.grinder}</h2>
+  {#if grinders.length > 1}
+    <div class="choice" role="radiogroup" aria-label={t.grinder}>
+      {#each grinders as g (g.id)}
+        <label><input type="radio" name="grinder" value={g.id} checked={g.id === app.grinder.id} onchange={() => app.useGrinder(g.id)} />{nameOf(g.id)}</label>
+      {/each}
+    </div>
+    <label class="field">{t.setup.grinderName}
+      <input value={app.grinder.name} maxlength="30" autocomplete="off" placeholder={nameOf(app.grinder.id)} onchange={(e) => app.setGrinder({ name: e.currentTarget.value.trim() })} />
+    </label>
+  {/if}
   <fieldset class="choice">
     <legend>{t.setup.finer}</legend>
-    <label><input type="radio" name="finer" checked={gear.finer === 'lower'} onchange={() => set({ finer: 'lower' })} />{t.setup.down}</label>
-    <label><input type="radio" name="finer" checked={gear.finer === 'higher'} onchange={() => set({ finer: 'higher' })} />{t.setup.up}</label>
+    <label><input type="radio" name="finer" checked={gear.finer === 'lower'} onchange={() => app.setGrinder({ finer: 'lower' })} />{t.setup.down}</label>
+    <label><input type="radio" name="finer" checked={gear.finer === 'higher'} onchange={() => app.setGrinder({ finer: 'higher' })} />{t.setup.up}</label>
   </fieldset>
   <div class="pair">
-    <Stepper label={t.setup.step} value={gear.grindStep} step={0.1} min={0.1} max={10} onchange={(grindStep) => set({ grindStep })} />
+    <Stepper label={t.setup.step} value={gear.grindStep} step={0.1} choices={GRIND_STEPS} min={0.05} max={10} onchange={(grindStep) => app.setGrinder({ grindStep })} />
     <Stepper label={t.setup.dose} value={app.settings.dose} step={0.5} min={5} max={30} unit="g" onchange={(dose) => app.saveSettings({ dose })} />
   </div>
+  <div class="row">
+    <button class="btn" onclick={() => app.addGrinder()}>{t.setup.addGrinder}</button>
+    {#if grinders.length > 1}<button class="btn plain" onclick={removeGrinder}>{t.setup.removeGrinder}</button>{/if}
+  </div>
   <h2>{t.setup.machine}</h2>
-  <label class="check"><input type="checkbox" checked={gear.hasTemp} onchange={(e) => set({ hasTemp: e.currentTarget.checked })} /> {t.setup.canHeat}</label>
+  <label class="check"><input type="checkbox" checked={gear.hasTemp} onchange={(e) => app.saveSettings({ hasTemp: e.currentTarget.checked })} /> {t.setup.canHeat}</label>
   {#if install.ready || install.manual}
     <h2>{t.setup.app}</h2>
     {#if install.ready}<div class="row"><button class="btn" onclick={() => install.ask()}>{t.setup.install}</button></div>

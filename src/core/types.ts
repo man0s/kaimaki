@@ -29,6 +29,17 @@ export interface Bean {
   roastedOn: string | null;
   createdAt: number;
   next: Recipe;
+  /** The recipe you settled on */
+  best?: Best;
+  /** Where these beans were on your other grinders. The current one is in `next`. */
+  grinds?: Record<string, number>;
+}
+
+export interface Best {
+  recipe: Recipe;
+  time: number;
+  grinderId: string;
+  shotId: string;
 }
 
 export interface Shot {
@@ -40,11 +51,19 @@ export interface Shot {
   time: number;
   taste: Taste | null;
   flags: Flag[];
+  /** Missing on shots from before there could be several grinders */
+  grinderId?: string;
 }
 
-export interface Gear {
-  /** Which way the number on the grinder moves when you grind finer */
+export interface Grinder {
+  id: string;
+  name: string;
+  /** Which way the number moves when you grind finer */
   finer: 'lower' | 'higher';
   grindStep: number;
+}
+
+/** The grinder in use, and what the machine can do */
+export interface Gear extends Pick<Grinder, 'finer' | 'grindStep'> {
   hasTemp: boolean;
 }

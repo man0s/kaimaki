@@ -1,20 +1,11 @@
 import { openDB, type DBSchema } from 'idb';
-import type { Bean, Gear, Shot } from '../core/types';
-
-export interface Settings {
-  gear: Gear;
-  dose: number;
-  activeBeanId: string | null;
-  /** Seconds until the foam last rose, by number of cups */
-  rises?: Record<number, number>;
-  /** Cups named correctly out of three in the last blind tasting */
-  palate?: number;
-}
+import type { Bean, Shot } from '../core/types';
+import { upgradeSettings, type Settings, type StoredSettings } from './settings';
 
 interface Schema extends DBSchema {
   beans: { key: string; value: Bean };
   shots: { key: string; value: Shot };
-  settings: { key: 'settings'; value: Settings };
+  settings: { key: 'settings'; value: StoredSettings };
 }
 
 const connect = () =>
@@ -32,15 +23,16 @@ const open = async () => (db ??= connect());
 export async function readAll() {
   const d = await open();
   const [beans, shots, settings] = await Promise.all([d.getAll('beans'), d.getAll('shots'), d.get('settings', 'settings')]);
-  return { beans, shots, settings };
+  return { beans, shots, settings: settings && upgradeSettings(settings) };
 }
 
 export const putSettings = async (value: Settings) => (await open()).put('settings', value, 'settings');
 
-export async function putMany(beans: Bean[], shots: Shot[]) {
-  const tx = (await open()).transaction(['beans', 'shots'], 'readwrite');
+export async function putMany(beans: Bean[], shots: Shot[], settings?: Settings) {
+  const tx = (await open()).transaction(['beans', 'shots', 'settings'], 'readwrite');
   for (const b of beans) tx.objectStore('beans').put(b);
   for (const s of shots) tx.objectStore('shots').put(s);
+  if (settings) tx.objectStore('settings').put(settings, 'settings');
   await tx.done;
 }
 

@@ -34,7 +34,8 @@ The name is the foam on a Greek coffee. A good one means it was made with care.
 |---|---|
 | 👅 **Advice by taste** | Mark the shot on a map from sour to bitter and thin to strong. You get one change, the new number and the reason. |
 | 🌀 **Sour and bitter at once** | The case that confuses most people. It usually means uneven flow, so Kaimaki leaves the recipe alone and works on the puck. |
-| ⚙️ **Learns your grinder** | After a few shots it knows how many seconds one step is worth on *your* grinder. |
+| ⚙️ **Learns your grinder** | After a few shots it knows how many seconds one step is worth on *your* grinder. Quarter steps and several grinders are fine. |
+| 🎯 **Dialled in** | Save the shot you settled on and go back to it with one tap. When the beans age and run faster, Kaimaki suggests the next setting. |
 | 🥃 **Three-cup test** | One shot in three cups, with a chime for each swap. Taste for yourself what comes first and what comes last. |
 | 🍋 **Sour or bitter?** | A ten-minute exercise with lemon, cocoa and tea, then a blind tasting. |
 | 🧊 **Freddo** | Espresso or cappuccino, step by step, with timers for the frother. |
@@ -49,7 +50,7 @@ Kaimaki is a web app, so there is nothing to download. Open **[man0s.github.io/k
 - **Android, Windows, Mac, Linux (Chrome or Edge):** *Setup › Install Kaimaki*
 - **iPhone and iPad (Safari):** *Share › Add to Home Screen*
 
-Your journal is stored in the browser. *Setup › Save a backup* writes it to a file.
+Your journal is stored in the browser. *Setup › Save a backup* writes it to a file, together with your grinders and settings.
 
 An Android app is planned.
 

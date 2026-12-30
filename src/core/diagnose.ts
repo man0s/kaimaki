@@ -1,4 +1,4 @@
-import { grindFor, type GrindModel } from './grinder';
+import { grindFor, predictTime, type GrindModel } from './grinder';
 import { freshness, ROASTS, round } from './roast';
 import type { Flag, Gear, Recipe, Roast, Taste } from './types';
 
@@ -110,11 +110,13 @@ function apply({ recipe, roast, time, gear, model }: Input, lever: Lever, size: 
       const direction = (lever === 'finer') === (gear.finer === 'lower') ? -1 : 1;
       let steps = size;
       if (model && (time < window[0] || time > window[1])) {
-        const target = grindFor(model, (window[0] + window[1]) / 2, recipe.yield, gear);
+        const target = grindFor(model, (window[0] + window[1]) / 2, recipe.yield);
         const learned = Math.round(((target - recipe.grind) * direction) / gear.grindStep);
-        steps = Math.min(4, Math.max(1, learned));
+        // Close to settings you have tried, trust the shots. Further out, go carefully.
+        const most = predictTime(model, target, recipe.yield, gear) === null ? 4 : Infinity;
+        steps = Math.min(most, Math.max(1, learned));
       }
-      next.grind = Math.max(0, round(recipe.grind + direction * steps * gear.grindStep, gear.grindStep));
+      next.grind = Math.max(0, round(recipe.grind + direction * steps * gear.grindStep, 0.01));
       break;
     }
     case 'longer':

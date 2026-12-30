@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { predictTime } from '../core/grinder';
-  import type { Bean, Shot } from '../core/types';
+  import { FIRST_GRINDER, predictTime } from '../core/grinder';
+  import type { Bean, Recipe, Shot } from '../core/types';
   import { tasteWords } from '../lib/describe';
   import { i18n } from '../lib/i18n.svelte';
   import { app } from '../lib/store.svelte';
@@ -20,13 +20,23 @@
   const perStep = $derived.by(() => {
     const model = bean && app.model(bean);
     if (!model || !bean) return null;
-    const { gear } = app.settings;
+    const { gear } = app;
     const from = (model.range[0] + model.range[1]) / 2;
     const a = predictTime(model, from, bean.next.yield, gear);
     const b = predictTime(model, from + (gear.finer === 'lower' ? -1 : 1) * gear.grindStep, bean.next.yield, gear);
     return a && b ? b - a : null;
   });
 
+  // With several grinders, a number needs the name of the grinder next to it.
+  function at(grind: number, grinderId = FIRST_GRINDER) {
+    const i = app.settings.grinders.findIndex((g) => g.id === grinderId);
+    return t.beans.atGrind(grind) + (app.settings.grinders.length > 1 && i >= 0 ? ` (${app.settings.grinders[i]!.name || t.setup.nth(i + 1)})` : '');
+  }
+  async function again(recipe: Recipe, grinderId?: string) {
+    if (bean) await app.brewAgain(bean, recipe, grinderId);
+    openShot = null;
+    location.hash = 'brew';
+  }
   function removeBean(b: Bean) {
     const count = app.shotsOf(b.id).length;
     if (!confirm(t.beans.confirmBeans(b.name, count))) return;
@@ -52,6 +62,14 @@
     </div>
     {#if shots.some((s) => s.taste && !s.flags.includes('both'))}<TasteMap {shots} />{/if}
     {#if perStep}<p>{t.beans.perStep(perStep.toFixed(perStep < 3 ? 1 : 0))}</p>{/if}
+    {#if bean.best}
+      {const best = $derived(bean.best)}
+      <div class="best">
+        <h2>{t.beans.best}</h2>
+        <p>{t.beans.shot(best.recipe.dose, best.recipe.yield, best.time)}{best.recipe.grind !== null ? at(best.recipe.grind, best.grinderId) : ''}</p>
+        <button class="btn" onclick={() => again(best.recipe, best.grinderId)}>{t.beans.brewBest}</button>
+      </div>
+    {/if}
     <div class="row head"><h2>{t.beans.shots}</h2><button class="btn plain" onclick={() => (editing = bean)}>{t.beans.edit}<span class="hidden"> {bean.name}</span></button></div>
     {#if !shots.length}
       <p class="muted">{t.beans.noShots} <a href="#brew">{t.beans.first}</a></p>
@@ -61,8 +79,8 @@
           <li>
             <button onclick={() => (openShot = s)}>
               <strong>{t.beans.shot(s.recipe.dose, s.recipe.yield, s.time)}</strong>
-              <span class="muted">{day.format(s.at)}{s.recipe.grind !== null ? t.beans.atGrind(s.recipe.grind) : ''}</span>
-              <span>{s.flags.includes('both') ? t.flags.both : s.taste ? tasteWords(s.taste) : t.beans.notTasted}</span>
+              <span class="muted">{day.format(s.at)}{s.recipe.grind !== null ? at(s.recipe.grind, s.grinderId) : ''}</span>
+              <span>{s.flags.includes('both') ? t.flags.both : s.taste ? tasteWords(s.taste) : t.beans.notTasted}{#if s.id === bean.best?.shotId}<b class="mark">{t.beans.best}</b>{/if}</span>
             </button>
           </li>
         {/each}
@@ -84,8 +102,12 @@
   <Sheet label={t.beans.shots} onclose={() => (openShot = null)}>
     <p class="muted">{day.format(s.at)}: {t.beans.shot(s.recipe.dose, s.recipe.yield, s.time)}</p>
     {#if advice}<Advice diagnosis={advice} from={s.recipe} />{:else}<p>{t.beans.noAdvice}</p>{/if}
-    <button class="btn primary" onclick={async () => { if (bean) await app.setNext(bean, s.recipe); openShot = null; location.hash = 'brew'; }}>{t.beans.again}</button>
-    <button class="btn" onclick={() => (openShot = null)}>{t.close}</button>
+    <button class="btn primary" onclick={() => again(s.recipe, s.grinderId)}>{t.beans.again}</button>
+    {#if bean}
+      {const isBest = $derived(s.id === bean.best?.shotId)}
+      <button class="btn" onclick={() => { void app.setBest(bean, isBest ? null : s); openShot = null; }}>{isBest ? t.beans.forgetBest : t.beans.saveBest}</button>
+    {/if}
+    <button class="btn plain" onclick={() => (openShot = null)}>{t.close}</button>
     <button class="btn plain" onclick={() => removeShot(s)}>{t.beans.deleteShot}</button>
   </Sheet>
 {/if}
@@ -93,6 +115,11 @@
 <style>
   .head { justify-content: space-between; }
   .choice .pill { flex: 0 1 auto; border-radius: 99rem; }
+  .best { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0 0.75rem; padding: 0.9rem 1.1rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+  .best h2 { font-size: 1.05rem; color: var(--leaf); }
+  .best p { grid-row: 2; font-variant-numeric: tabular-nums; }
+  .best .btn { grid-area: 1 / 2 / 3; }
+  .mark { margin-left: 0.5rem; color: var(--leaf); }
   a { color: var(--accent); }
   ul { list-style: none; margin: 0; padding: 0; }
   li + li { border-top: 1px solid var(--line); }

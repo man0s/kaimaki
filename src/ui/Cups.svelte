@@ -33,7 +33,7 @@
   // Your own usual time when the app knows it, otherwise the middle of the window for this roast
   const total = $derived.by(() => {
     const model = bean && app.model(bean);
-    const learned = model && bean.next.grind !== null ? predictTime(model, bean.next.grind, bean.next.yield, app.settings.gear) : null;
+    const learned = model && bean.next.grind !== null ? predictTime(model, bean.next.grind, bean.next.yield, app.gear) : null;
     return Math.max(18, Math.min(60, learned ?? (profile.time[0] + profile.time[1]) / 2));
   });
   const times = $derived(cupTimes(total));
@@ -69,13 +69,16 @@
   }
   async function match(which: Match) {
     if (!bean) return;
-    const shot: Shot = { id: crypto.randomUUID(), beanId: bean.id, at: Date.now(), time: Math.round(timer.elapsed), recipe: { ...bean.next }, ...matchTaste(which) };
+    const shot: Shot = { id: crypto.randomUUID(), beanId: bean.id, at: Date.now(), time: Math.round(timer.elapsed), recipe: { ...bean.next }, grinderId: app.grinder.id, ...matchTaste(which) };
     await app.addShot(shot);
     const diagnosis = app.diagnose(shot);
     if (diagnosis) result = { shot, diagnosis };
   }
   async function use() {
-    if (bean && result) await app.setNext(bean, result.diagnosis.next);
+    if (bean && result) {
+      await app.setNext(bean, result.diagnosis.next);
+      if (result.diagnosis.kind === 'good') await app.setBest(bean, result.shot);
+    }
     sheet = null;
     location.hash = 'brew';
   }
@@ -122,8 +125,8 @@
     {#if result}
       <Advice diagnosis={result.diagnosis} from={result.shot.recipe} />
       <p class="muted">{t.cups.saved}</p>
-      <button class="btn primary" onclick={use}>{t.review.use}</button>
-      <button class="btn plain" onclick={() => (sheet = null)}>{t.review.keep}</button>
+      <button class="btn primary" onclick={use}>{result.diagnosis.kind === 'good' ? t.beans.saveBest : t.review.use}</button>
+      <button class="btn plain" onclick={() => (sheet = null)}>{result.diagnosis.kind === 'good' ? t.close : t.review.keep}</button>
     {:else}
       <h1>{t.cups.tasteTitle}</h1>
       <p class="muted">{t.cups.tasteText}</p>

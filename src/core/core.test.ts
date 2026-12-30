@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import vectors from '../../vectors/diagnose.json';
+import { parseBackup } from '../lib/backup';
+import { upgradeSettings } from '../lib/settings';
 import { diagnose } from './diagnose';
 import { freddoSteps, greekRecipe } from './drinks';
-import { grindFor, learnGrinder, predictTime } from './grinder';
+import { findDrift, grindFor, learnGrinder, onGrinder, predictTime } from './grinder';
 import { daysOffRoast, freshness, scale } from './roast';
 import { cupTimes, matchTaste, readBlind, readCups } from './senses';
-import type { Flag, Gear, Recipe, Roast, Shot } from './types';
+import type { Bean, Flag, Gear, Recipe, Roast, Shot } from './types';
 
 const gear: Gear = { finer: 'lower', grindStep: 1, hasTemp: true };
 const recipe = (r: (number | null)[]): Recipe => ({ dose: r[0]!, yield: r[1]!, grind: r[2]!, temp: r[3]! });
@@ -48,7 +50,7 @@ describe('grinder', () => {
   it('learns the time per step and finds the grind for a time', () => {
     const model = learnGrinder(shots, 18, gear)!;
     expect(predictTime(model, 9, 36, gear)).toBeCloseTo(34.56, 1);
-    expect(grindFor(model, 29, 36, gear)).toBe(10);
+    expect(grindFor(model, 29, 36)).toBeCloseTo(9.96, 2);
   });
   it('stays silent without a pattern', () => {
     expect(learnGrinder(shots.slice(0, 2), 18, gear)).toBeNull();
@@ -68,6 +70,23 @@ describe('grinder', () => {
       model: learnGrinder(shots, 18, gear),
     });
     expect(next.grind).toBe(10);
+  });
+  it('moves by quarter steps, from wherever the grinder is', () => {
+    const sour = (grind: number, grindStep: number) => diagnose({
+      recipe: recipe([18, 36, grind, 92]), time: 20, roast: 'medium', taste: { balance: -0.5, strength: 0 }, flags: [], gear: { ...gear, grindStep },
+    }).next.grind;
+    expect(sour(2.75, 0.25)).toBe(2.5);
+    expect(sour(3, 0.25)).toBe(2.75);
+    expect(sour(10.5, 1)).toBe(9.5);
+  });
+  it('takes as many small steps as your shots say, but only near what you tried', () => {
+    const fine = { ...gear, grindStep: 0.25 };
+    const model = learnGrinder([shot(4, 16), shot(3, 22), shot(2.5, 26)], 18, fine);
+    const from = (grind: number, time: number) => diagnose({
+      recipe: recipe([18, 36, grind, 92]), time, roast: 'medium', taste: { balance: -0.5, strength: 0 }, flags: [], gear: fine, model,
+    }).next.grind;
+    expect(from(4, 16)).toBe(2.25);
+    expect(from(9, 10)).toBeGreaterThanOrEqual(2);
   });
 });
 
@@ -110,5 +129,56 @@ describe('drinks', () => {
   it('leaves out the steps you do not need', () => {
     expect(freddoSteps('espresso', 'none')).toEqual(['pull', 'shake', 'strain', 'enjoy']);
     expect(freddoSteps('cappuccino', 'sweet')).toEqual(['pull', 'sugar', 'shake', 'strain', 'milk', 'enjoy']);
+  });
+});
+
+describe('several grinders', () => {
+  const bean: Bean = { id: 'b', name: 'Pacamara', roast: 'medium', roastedOn: null, createdAt: 0, next: recipe([18, 36, 2.5, 92]) };
+  it('keeps a number for each', () => {
+    const there = onGrinder(bean, 'main', 'hand');
+    expect(there.next.grind).toBeNull();
+    const back = onGrinder({ ...there, next: { ...there.next, grind: 21 } }, 'hand', 'main');
+    expect(back.next.grind).toBe(2.5);
+    expect(onGrinder(back, 'main', 'hand').next.grind).toBe(21);
+  });
+  it('reads settings from before', () => {
+    const old = { gear: { ...gear, grindStep: 0.25 }, dose: 17, activeBeanId: 'b' as string | null, palate: 2 };
+    const now = upgradeSettings(old);
+    expect(now).toEqual({ dose: 17, activeBeanId: 'b', palate: 2, hasTemp: true, grinders: [{ id: 'main', name: '', finer: 'lower', grindStep: 0.25 }], grinderId: 'main' });
+    expect(upgradeSettings(now)).toEqual(now);
+  });
+  it('backs up the settings, and still reads backups without them', () => {
+    const settings = upgradeSettings({ gear, dose: 18, activeBeanId: null });
+    const file = { app: 'kaimaki', version: 1, beans: [{ ...bean, grinds: { hand: 21 } }], shots: [] };
+    expect(parseBackup(JSON.stringify({ ...file, settings })).settings).toEqual(settings);
+    expect(parseBackup(JSON.stringify(file)).settings).toBeUndefined();
+    expect(() => parseBackup(JSON.stringify({ ...file, settings: { ...settings, grinderId: 'gone' } }))).toThrow('damaged');
+  });
+});
+
+describe('drift', () => {
+  const next = recipe([18, 36, 2.5, 92]);
+  const fine: Gear = { ...gear, grindStep: 0.25 };
+  const shots = (times: number[], last: Partial<Shot> = {}): Shot[] => times.map((time, i) => ({
+    id: `${i}`, beanId: 'b', at: i, recipe: next, time, taste: null, flags: [], ...(i === times.length - 1 && last),
+  }));
+  it('notices two faster shots in a row', () => {
+    expect(findDrift(shots([30, 31, 30, 25, 24]), next, fine, null, null)).toEqual({ seconds: 6, grind: 2.25 });
+    expect(findDrift(shots([30, 31, 30, 30, 24]), next, fine, null, null)).toBeNull();
+    expect(findDrift(shots([25, 24]), next, fine, null, null)).toBeNull();
+  });
+  it('compares with the recipe you settled on', () => {
+    const best = { recipe: next, time: 30, grinderId: 'main', shotId: 'x' };
+    expect(findDrift(shots([25, 24]), next, fine, best, null)?.grind).toBe(2.25);
+    expect(findDrift(shots([25, 24]), next, { ...fine, finer: 'higher' }, best, null)?.grind).toBe(2.75);
+  });
+  it('leaves a good or bitter shot alone', () => {
+    const run = (balance: number) => findDrift(shots([30, 31, 30, 25, 24], { taste: { balance, strength: 0 } }), next, fine, null, null);
+    expect(run(0)).toBeNull();
+    expect(run(0.5)).toBeNull();
+    expect(run(-0.5)).not.toBeNull();
+  });
+  it('waits for new shots after the grind changed', () => {
+    expect(findDrift(shots([30, 31, 30, 25, 24]), { ...next, grind: 2.25 }, fine, null, null)).toBeNull();
   });
 });

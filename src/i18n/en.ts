@@ -31,6 +31,8 @@ export const en = {
     keepRatio: (ratio: string) => `Keep the ratio, now 1 : ${ratio}`,
     expected: (seconds: number) => `Your shots usually take about ${seconds} s at this grind`,
     start: 'Start with the pump', already: 'I already pulled a shot',
+    faster: (seconds: number) => `Your last two shots ran about ${seconds} s faster. Beans do that as they age.`, grindAt: (grind: number) => `Grind at ${grind}`,
+    back: 'Back to my dialled-in recipe',
   },
   review: {
     label: 'Taste the shot', title: 'How does it taste?',
@@ -94,7 +96,7 @@ export const en = {
     noShots: 'No shots yet.', first: 'Pull the first one',
     shot: (dose: number, out: number, time: number) => `${dose} g to ${out} g in ${time} s`, atGrind: (grind: number) => `, grinder ${grind}`,
     notTasted: 'Not tasted', noAdvice: 'You did not taste this one, so there is no advice.',
-    again: 'Brew this recipe again', deleteShot: 'Delete shot', deleteBeans: 'Delete beans and shots',
+    again: 'Brew this recipe again', best: 'Dialled in', saveBest: 'Save as dialled in', forgetBest: 'Not my dialled-in shot', brewBest: 'Brew it', deleteShot: 'Delete shot', deleteBeans: 'Delete beans and shots',
     confirmBeans: (name: string, shots: number) => `Delete ${name} and its ${plural(shots, 'shot', 'shots')}? This cannot be undone.`,
     confirmShot: 'Delete this shot? This cannot be undone.',
     name: 'Name on the bag', roast: 'Roast', roastedOn: 'Roasted on, if the bag says', save: 'Save beans',
@@ -103,6 +105,8 @@ export const en = {
   setup: {
     title: 'Setup', language: 'Language', look: 'Look', auto: 'Like my device', light: 'Light', dark: 'Dark',
     finer: 'To grind finer, the number goes', down: 'Down', up: 'Up', step: 'Smallest step', dose: 'Usual dose',
+    addGrinder: 'Add another grinder', removeGrinder: 'Remove this grinder', grinderName: 'Name', nth: (n: number) => `Grinder ${n}`,
+    confirmGrinder: (name: string) => `Remove ${name}? Its shots stay in your journal.`,
     machine: 'Machine', canHeat: 'I can set the brew temperature',
     app: 'App', install: 'Install Kaimaki', installIos: 'To install it on an iPhone or iPad, tap Share in Safari and choose Add to Home Screen.',
     data: 'Your data', local: 'Everything is stored in this browser only. Clearing its site data deletes your journal, so keep a backup.',

@@ -1,5 +1,11 @@
 import { round } from './roast';
-import type { Gear, Shot } from './types';
+import type { Bean, Best, Gear, Recipe, Shot } from './types';
+
+/** Shots without a grinder came from this one. */
+export const FIRST_GRINDER = 'main';
+
+/** Steps that real grinders have. Any other can be typed in. */
+export const GRIND_STEPS = [0.05, 0.1, 0.2, 0.25, 0.5, 1, 2, 5];
 
 /**
  * How one grinder behaves with one bean: ln(time / yield) = a + b * grind.
@@ -41,6 +47,51 @@ export function predictTime(model: GrindModel, grind: number, yieldGrams: number
   return Math.exp(model.a + model.b * grind) * yieldGrams;
 }
 
-export function grindFor(model: GrindModel, time: number, yieldGrams: number, gear: Gear): number {
-  return round((Math.log(time / yieldGrams) - model.a) / model.b, gear.grindStep);
+/** The exact setting for a time. Your grinder may not be able to hit it, so count in steps from where you are. */
+export function grindFor(model: GrindModel, time: number, yieldGrams: number): number {
+  return (Math.log(time / yieldGrams) - model.a) / model.b;
+}
+
+/** Moves beans to another grinder. A number means nothing on a different one, so each keeps its own. */
+export function onGrinder(bean: Bean, from: string, to: string): Bean {
+  if (from === to) return bean;
+  const { [to]: grind = null, ...grinds } = bean.grinds ?? {};
+  if (bean.next.grind !== null) grinds[from] = bean.next.grind;
+  return { ...bean, grinds, next: { ...bean.next, grind } };
+}
+
+export interface Drift {
+  /** How much sooner the last shots ended */
+  seconds: number;
+  /** The setting that should bring the time back */
+  grind: number;
+}
+
+const flow = (s: { time: number; recipe: Recipe }) => Math.log(s.time / s.recipe.yield);
+const FASTER = 0.12;
+
+/**
+ * Beans run faster as they age. Notices when the last two shots both ran clearly faster than before at the same setting.
+ * Expects shots from one grinder.
+ */
+export function findDrift(shots: Shot[], next: Recipe, gear: Gear, best: Best | null, model: GrindModel | null): Drift | null {
+  if (next.grind === null) return null;
+  const clean = shots
+    .filter((s) => s.time > 5 && !s.flags.includes('uneven') && !s.flags.includes('both'))
+    .toSorted((p, q) => q.at - p.at);
+  const alike = (r: Recipe) => r.grind === next.grind && Math.abs(r.dose - next.dose) <= 0.5;
+  const last = clean.slice(0, 2);
+  if (last.length < 2 || !last.every((s) => alike(s.recipe))) return null;
+  // Taste wins: a faster shot that is not sour or thin needs no fixing.
+  const { taste } = last[0]!;
+  if (taste && (taste.balance > 0.2 || (taste.balance >= -0.2 && taste.strength >= -0.25))) return null;
+
+  const earlier = clean.slice(2).filter((s) => alike(s.recipe)).slice(0, 5).map(flow).toSorted((p, q) => p - q);
+  const usual = best && alike(best.recipe) ? flow(best) : earlier.length >= 2 ? earlier[Math.floor(earlier.length / 2)]! : null;
+  if (usual === null || last.some((s) => flow(s) > usual - FASTER)) return null;
+
+  const now = (flow(last[0]!) + flow(last[1]!)) / 2;
+  const steps = model ? Math.min(4, Math.max(1, Math.round((usual - now) / (Math.abs(model.b) * gear.grindStep)))) : 1;
+  const grind = Math.max(0, round(next.grind + (gear.finer === 'lower' ? -1 : 1) * steps * gear.grindStep, 0.01));
+  return grind === next.grind ? null : { seconds: Math.round((Math.exp(usual) - Math.exp(now)) * next.yield), grind };
 }

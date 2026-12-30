@@ -19,7 +19,7 @@
 
   async function save() {
     const shot: Shot = {
-      id: crypto.randomUUID(), beanId: bean.id, at: Date.now(), time, flags: [...flags],
+      id: crypto.randomUUID(), beanId: bean.id, at: Date.now(), time, flags: [...flags], grinderId: app.grinder.id,
       recipe: { ...bean.next, yield: inCup },
       taste: taste ?? (flags.length ? { balance: 0, strength: 0 } : null),
     };
@@ -30,7 +30,9 @@
   }
 
   async function use() {
-    await app.setNext(bean, result!.diagnosis.next);
+    const { shot, diagnosis } = result!;
+    await app.setNext(bean, diagnosis.next);
+    if (diagnosis.kind === 'good') await app.setBest(bean, shot);
     onclose();
   }
 </script>
@@ -38,8 +40,8 @@
 <Sheet label={t.review.label} {onclose}>
   {#if result}
     <Advice diagnosis={result.diagnosis} from={result.shot.recipe} />
-    <button class="btn primary" onclick={use}>{t.review.use}</button>
-    <button class="btn plain" onclick={onclose}>{t.review.keep}</button>
+    <button class="btn primary" onclick={use}>{result.diagnosis.kind === 'good' ? t.beans.saveBest : t.review.use}</button>
+    <button class="btn plain" onclick={onclose}>{result.diagnosis.kind === 'good' ? t.close : t.review.keep}</button>
   {:else}
     <h1>{t.review.title}</h1>
     <p class="muted">{t.review.hint}</p>

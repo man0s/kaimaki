@@ -22,7 +22,7 @@
         ...details,
         createdAt: Date.now(),
         // The grinder number carries over from the last beans: a better guess than none.
-        next: { ...startRecipe(roast, app.settings.dose, app.settings.gear), grind: app.bean?.next.grind ?? null },
+        next: { ...startRecipe(roast, app.settings.dose, app.gear), grind: app.bean?.next.grind ?? null },
       };
       await app.saveBean(created);
       await app.saveSettings({ activeBeanId: created.id });
