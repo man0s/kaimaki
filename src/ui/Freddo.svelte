@@ -4,6 +4,7 @@
   import { bar, Slosh } from '../gl/bar';
   import shader from '../gl/freddo.frag?raw';
   import { paint } from '../gl/gl';
+  import portafilter from '../gl/portafilter.glsl?raw';
   import room from '../gl/room.glsl?raw';
   import { i18n } from '../lib/i18n.svelte';
   import { app } from '../lib/store.svelte';
@@ -40,10 +41,12 @@
   const wide = $derived(width / height > 0.9);
   // What the glass shows: the freddo cup with hot coffee and the frother, then the glass with fresh ice, and milk on top.
   let fill = 0.8, foam = 0.36, milk = 0, ice = 1, shake = 0, white = 0, whisk = 0, stand = 0, tip = 0, flow = 0, view = 0.3;
+  let machine = 0, wet = 0, pour = 0, blond = 0;
   let cubesIn = 9, since = 0, before: FreddoStep | null = null;
+  const SOAK = 5; // seconds before the first drops fall
   const POUR = 5; // seconds to pour through the strainer
   let camera: { zoom: number; lift: number } | null = null;
-  const scene = paint(room + shader, (dt) => {
+  const scene = paint(room + portafilter + shader, (dt) => {
     const near = (value: number, to: number, speed: number) => value + (to - value) * (1 - Math.exp(-speed * dt));
     since = now === before ? since + dt : 0;
     before = now;
@@ -63,7 +66,9 @@
       ice = 0;
     }
     const through = straining ? Math.min(1, Math.max(0, since - 1.6) / POUR) : 1;
-    const hot = now === 'pull' ? (timer.running ? Math.min(1, Math.max(0, part - 5) / 22) : 0) : 1;
+    const pulling = now === 'pull';
+    const run = pulling && timer.running ? Math.max(0, part - SOAK) : 0;
+    const hot = pulling ? Math.min(1, run / ((usual[0] + usual[1]) / 2 - SOAK)) : 1;
     const froth = now === 'shake' ? Math.min(1, part / FREDDO_TIME.shake) : 0;
     fill = near(fill, iced ? 0.80 * through + 0.12 * white : 0.17 * hot + 0.17 * froth, 4);
     foam = near(foam, iced ? 0.36 * through + 0.14 * white : 0.02 * hot + 0.22 * froth, 4);
@@ -71,18 +76,23 @@
     ice = iced || now === 'shake' ? Math.min(1, ice + dt * 1.1) : 0;
     shake = near(shake, frothing ? 1 : 0, 6);
     whisk = near(whisk, now === 'shake' ? 1 : 0, 5);
+    machine = near(machine, pulling ? 1 : 0, 5);
+    wet = near(wet, pulling && timer.running ? Math.max(0, Math.min(1, (part - 1.8) / 4.2)) : 0, 8);
+    pour = near(pour, Math.min(1, run / 3), 6);
+    blond = near(blond, Math.min(1, run / (usual[1] * 1.1 - SOAK)), 4);
     stand = near(stand, iced ? 0 : 1, 6);
     tip = near(tip, straining && since < POUR + 2.4 ? 1 : 0, 4);
-    view = near(view, iced ? 0.3 : 0.66, 4);
+    view = near(view, iced ? 0.3 : pulling ? 0.55 : 0.66, 4);
     flow = near(flow, straining && since > 1.4 && through < 1 ? 1 : 0, 8);
     const small = height < 700;
-    const to = wide ? { zoom: straining ? 0.62 : 0.8, lift: straining ? -0.18 : -0.04 }
+    const to = wide ? { zoom: pulling ? 0.62 : straining ? 0.62 : 0.8, lift: pulling ? -0.34 : straining ? -0.18 : -0.04 }
+      : pulling ? { zoom: small ? 0.36 : 0.56, lift: small ? 0.42 : 0.15 }
       : straining ? { zoom: small ? 0.32 : 0.48, lift: small ? 0.33 : 0.2 }
       : iced ? { zoom: small ? 0.42 : 0.7, lift: small ? 0.36 : 0.28 }
       : { zoom: small ? 0.46 : 0.7, lift: small ? 0.42 : 0.36 };
     camera ??= to;
     camera = { zoom: near(camera.zoom, to.zoom, 4), lift: near(camera.lift, to.lift, 4) };
-    return { ...camera, shift: wide ? -0.42 : 0, view, tilt: slosh.step(dt), stand, tip, fill, foam, milk, ice, cubesIn, shake, whisk, flow, spin: 0, ...bar() };
+    return { ...camera, shift: wide ? -0.42 : 0, view, tilt: slosh.step(dt), stand, tip, machine, wet, pour, blond, fill, foam, milk, ice, cubesIn, shake, whisk, flow, spin: 0, ...bar() };
   }, 0.85);
 </script>
 

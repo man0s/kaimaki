@@ -1,4 +1,4 @@
-// A freddo in its glass: ice, cold coffee and a thick foam, and the freddo cup it is frothed in. Needs room.glsl in front of it.
+// A freddo in its glass: ice, cold coffee and a thick foam, and the freddo cup it is frothed in. Needs room.glsl and portafilter.glsl in front of it.
 uniform vec2 tilt;
 uniform float fill, foam, milk, ice, cubesIn, shake; // foam: thickness. milk: 1 for white milk foam. ice: 1 when the cubes have landed. cubesIn: how many
 uniform float whisk, flow; // the frother coming down, and coffee running into the glass
@@ -114,8 +114,22 @@ vec3 inCup(vec3 p) {
   return turn(p - mix(vec3(0, LOW, 0), vec3(at, 0), tip), a) / size();
 }
 float steelR(float y) { return WIDE - 0.02 * smoothstep(0.12, 0.0, y) + 0.05 * smoothstep(HIGH - 0.09, HIGH, y); }
-float inPot() { return 0.12 + 0.60 * clamp(fill / 0.40, 0.0, 1.0); }
+float inPot() { return 0.06 + 0.66 * clamp(fill / 0.40, 0.0, 1.0); }
 float cupBody(vec3 p) { return max(smax((length(p.xz) - steelR(p.y)) * 0.9, -p.y, 0.08), p.y - HIGH); }
+// Fresh espresso from above: hazel crema with dark threads, pushed outwards from where the stream lands
+vec3 fresh(vec2 p) {
+  float r = length(p), a = r * 2.2 + time * 0.03;
+  vec2 q = mat2(cos(a), sin(a), -sin(a), cos(a)) * p, way = p / max(r, 0.02);
+  float still = fbm(q * 6.0 + 1.8 * fbm(q * 4.0 + 3.0));
+  float out_ = log(r + 0.04) * 3.0 - time * 0.9;
+  float moving = fbm(vec2(dot(way, vec2(1.3, 0.9)) + 7.0 + 0.5 * still, out_)) * 0.8 + 0.25 * still;
+  float n = mix(still, moving, 0.70 * pour * smoothstep(0.36, 0.05, r));
+  vec3 c = mix(vec3(0.78, 0.50, 0.24), vec3(0.36, 0.155, 0.05), smoothstep(0.34, 0.70, n));
+  c = mix(c, flowColor(blond), 0.60 * pour * smoothstep(0.13, 0.02, r + 0.05 * (still - 0.5))); // the stream breaks through
+  vec2 g = q * 40.0, id = floor(g);
+  float size = hash(id), b = length(fract(g) - 0.5 - 0.3 * (vec2(hash(id + 3.0), hash(id + 7.0)) - 0.5));
+  return c * (1.0 - step(0.72, size) * 0.22 * smoothstep(0.09, 0.0, abs(b - 0.32 * size)));
+}
 // x: steel, y: coffee, z: ice
 vec3 freddoCup(vec3 w) {
   vec3 p = inCup(w);
@@ -131,7 +145,7 @@ vec3 freddoCup(vec3 w) {
   float plate = max(max(abs(y) - 0.008, max(r - steelR(p.y) + 0.01, p.x + 0.16)), min(holes, -inset));
   shell = min(shell, plate * 0.7);
   float slop = 0.05 * shake * (noise(p.xz * 6.0 + time * 9.0) - 0.5);
-  float top = tip < 0.02 ? p.y - inPot() - slop + shake * 0.06 * exp(-r * r * 40.0) : (w.y - LIP.y + 0.03 + 0.55 * (1.0 - flow)) / size();
+  float top = tip < 0.02 ? p.y - inPot() - slop + shake * 0.06 * exp(-r * r * 40.0) - pour * (0.0035 * sin(r * 60.0 - time * 13.0) * exp(-r * 8.0) - 0.012 * exp(-r * r * 500.0)) : (w.y - LIP.y + 0.03 + 0.55 * (1.0 - flow)) / size();
   float coffee = max(max(max(body + 0.034, 0.085 - p.y), top * 0.8), p.y - HIGH + 0.09);
   float cold = 9.0;
   if (ice > 0.01 && tip < 0.02) for (int i = 0; i < 3; i++) {
@@ -176,11 +190,19 @@ vec4 tool(vec3 o, vec3 d, float t) {
           // Depth below the surface, which stays level when the cup tips
           float deepIn = tip < 0.02 ? inPot() - a.y : (LIP.y - q.y) / size(), thick = foam * 1.3;
           vec3 head = foamColor(vec2(atan(a.x, -a.z) * 0.9, a.y * 1.7), deepIn / max(thick, 0.02));
-          if (n.y > 0.6) head = foamColor(a.xz * 1.6, 0.0) * mix(0.45, 1.0, smoothstep(0.02, 0.2, foam)) * (0.55 + 0.45 * smoothstep(0.0, 0.12, steelR(a.y) - length(a.xz)));
+          if (n.y > 0.6) head = mix(fresh(a.xz), foamColor(a.xz * 1.6, 0.0), smoothstep(0.03, 0.16, foam)) * (0.55 + 0.45 * smoothstep(0.0, 0.12, steelR(a.y) - length(a.xz)));
           float lit = 0.50 + 0.65 * smoothstep(-0.5, 0.5, -n.x);
           vec3 dark = vec3(0.10, 0.038, 0.014) * lit + vec3(0.42, 0.13, 0.03) * 0.5 * smoothstep(0.30, 0.06, a.y) * smoothstep(-0.2, 0.9, n.x);
           float seam_ = thick * (0.85 + 0.3 * noise(vec2(atan(a.x, -a.z) * 3.0, shake * time * 5.0)));
           k = n.y > 0.6 ? head * (0.5 + 0.6 * light) : mix(head * lit, dark, smoothstep(seam_ - 0.05, seam_ + 0.09, deepIn));
+          if (n.y > 0.6) {
+            // Wet and shiny while it is fresh, with the stream mirrored in it
+            vec3 m = reflect(d, n);
+            float still = smoothstep(0.16, 0.03, foam), f0 = 0.03 + 0.6 * pow(1.0 - max(dot(-d, n), 0.0), 4.0);
+            k += min(room(m), vec3(1.2)) * f0 * still;
+            float t2 = -dot(q.xz, m.xz) / dot(m.xz, m.xz);
+            k = mix(k, flowColor(blond), 0.18 * still * pour * step(0.0, t2) * smoothstep(0.06, 0.0, length(q.xz + m.xz * t2)) * smoothstep(0.40, 0.05, length(q.xz)));
+          }
         } else if (f.x < 0.003) k = k * (0.92 + 0.10 * noise(vec2(a.y * 90.0, atan(a.x, a.z) * 2.0))) + 0.06 * (1.0 - day) * (0.6 + light);
       }
       return vec4(k, t);
@@ -215,10 +237,35 @@ vec3 falling(vec3 c, vec3 o, vec3 d, bool below) {
   float t = -dot(o.xz, d.xz) / dot(d.xz, d.xz);
   vec3 p = o + d * t;
   if (p.y < level() || p.y > LIP.y - 0.01 || below != (p.y < TOP)) return c;
-  float w = (0.034 + 0.05 * exp((p.y - LIP.y) * 7.0)) * (0.4 + 0.6 * flow) * (1.0 + 0.12 * sin(p.y * 9.0 + time * 14.0));
-  float x = (p.x - 0.006 * sin(p.y * 6.0 + time * 5.0)) / w;
-  vec3 k = vec3(0.50, 0.29, 0.13) * (0.60 + 0.55 * smoothstep(1.0, -0.6, x)) + 0.30 * smoothstep(0.22, 0.0, abs(x + 0.4));
-  return mix(c, k, smoothstep(1.0, 0.8, abs(x)));
+  // It leaves the lip as a sheet, moving sideways, and pulls itself together on the way down.
+  float fall = LIP.y - p.y, along = sqrt(fall + 0.02);
+  float ripple = noise(vec2(along * 9.0 - time * 6.5, 2.0)) - 0.5;
+  float w = (0.036 / sqrt(1.0 + 0.7 * fall) + 0.055 * exp(-fall * 8.0)) * (0.35 + 0.65 * flow) * (1.0 + 0.40 * smoothstep(0.05, 0.9, fall) * ripple);
+  w += 0.030 * exp((level() - p.y) * 45.0);
+  float x = (p.x - 0.04 + 0.10 * along - 0.03 * fall * (noise(vec2(time * 0.9 - along, 8.0)) - 0.5)) / w;
+  if (abs(x) > 1.0) return c;
+  // Frothed coffee is cloudy, with paler streaks of foam in it.
+  float streak = noise(vec2(x * 2.0, along * 5.0 - time * 5.0));
+  vec3 k = liquid(mix(vec3(0.40, 0.215, 0.095), vec3(0.74, 0.50, 0.27), smoothstep(0.25, 0.8, streak)), vec3(0.72, 0.46, 0.23), x, ripple * 0.5, d);
+  return mix(c, k, smoothstep(1.0, 1.0 - min(0.6, 0.0045 / w), abs(x)));
+}
+
+// The portafilter hangs lower than over the espresso glass, and a little smaller, so the cup stays in view.
+const float SCALE = 0.86, LOWER = 0.10;
+vec3 toMachine(vec3 p) { return (p + vec3(0, LOWER, 0)) / SCALE; }
+// Espresso from the basket down to the coffee in the cup. at: where the ray met something solid, or -1
+vec3 pulled(vec3 c, vec3 o, vec3 d, float at) {
+  if (pour < 0.01) return c;
+  float g = gather(), top = (TIP + 0.12) * SCALE - LOWER, ground = LOW + inPot() * size();
+  for (int i = 0; i < 4; i++) {
+    if (i > 0 && g > 0.995) break;
+    vec2 from = strand(i) * SCALE, q = o.xz - from;
+    float t = -dot(q, d.xz) / dot(d.xz, d.xz);
+    vec3 p = o + d * t;
+    if (p.y > top || p.y < ground || (at > 0.0 && t > at + 0.03)) continue;
+    c = thread(c, d, p, from, top - p.y, ground, float(i));
+  }
+  return c;
 }
 
 vec4 cup(vec3 o, vec3 d, vec3 back) {
@@ -323,6 +370,9 @@ void main() {
   c = rim(cup(o + away, d, c).rgb, o + away, d);
   vec4 solid = tool(o, d, 2.2);
   if (solid.w > 0.0) c = solid.rgb;
+  c = pulled(c, o, d, solid.w);
   c = vessel(c, o, d, solid.w);
-  color = finish(falling(c, o, d, false));
+  c = falling(c, o, d, false);
+  c += steam(s + vec2(0, 0.30)) * 0.8 * machine * smoothstep(0.0, 0.08, fill);
+  color = finish(portafilter(c, toMachine(o), d, true));
 }

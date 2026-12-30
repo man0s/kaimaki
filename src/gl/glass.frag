@@ -1,11 +1,10 @@
 // A double-walled espresso glass on a dark bar.
 // Both walls are thin shells, so light passes straight through and only reflections and edges give them away.
-// Needs room.glsl in front of it.
+// Needs room.glsl and portafilter.glsl in front of it.
 uniform vec2 tilt;
-uniform float level, mark, heat, clear, pour;
+uniform float level, mark, heat, clear;
 uniform float slide; // how far the glass has moved to the side, away from the stream
 uniform vec3 tint; // what a clear drink takes out of the light
-uniform float machine, wet, blond; // machine: 1 when the portafilter is in place. wet: coffee breaking through the basket. blond: how far the shot has run out
 
 const float RIM = 0.80;
 const vec3 BOWL = vec3(0.76, 0.95, 0.76); // inner wall: an ellipsoid cut open at the rim
@@ -74,129 +73,6 @@ vec3 table(vec3 p, vec3 d) {
   return c;
 }
 
-// A bottomless portafilter: a steel ring that leaves the underside of the basket open to see
-const float BASE = 1.60, TIP = 1.36;
-vec3 flowColor(float b) {
-  vec3 c = mix(vec3(0.060, 0.020, 0.008), vec3(0.36, 0.155, 0.048), smoothstep(0.0, 0.45, b));
-  return mix(c, vec3(0.88, 0.62, 0.32), smoothstep(0.40, 1.0, b));
-}
-// Holes sit on a hexagonal grid. xy: offset from the nearest hole, zw: which one
-vec4 hole(vec2 p) {
-  p *= 25.0;
-  vec2 g = vec2(1.0, 1.7320508), a = mod(p, g) - g * 0.5, b = mod(p - g * 0.5, g) - g * 0.5;
-  vec2 o = dot(a, a) < dot(b, b) ? a : b;
-  return vec4(o, floor((p - o) * 2.0 + 0.5));
-}
-const float FIELD = 0.455; // the holes stop short of the edge, as on a real basket
-float gather() { return smoothstep(0.55, 1.0, wet); }
-// The coffee first hangs in a few places. They slide together into one tail.
-vec2 strand(int i) {
-  float a = float(i) * 2.4 + 0.5;
-  return vec2(cos(a), sin(a)) * (0.17 + 0.05 * float(i)) * (1.0 - gather()) + 0.006 * vec2(sin(time * 1.7), cos(time * 1.3));
-}
-// How far the coffee hangs below the basket: beads, then a film, then tails.
-float hang(vec2 p) {
-  float l = length(p);
-  float edge = FIELD + 0.016 * (noise(p * 7.0) - 0.5);
-  if (l > edge + 0.01) return 0.0;
-  vec4 h = hole(p);
-  // The edge of a puck usually lets go first, and never all at once.
-  float start = 0.5 * noise(h.zw * 0.17) + 0.2 * hash(h.zw) + 0.3 * smoothstep(0.45, 0.1, l);
-  float bead = smoothstep(start * 0.55, start * 0.55 + 0.16, wet) * sqrt(max(0.0, 1.0 - dot(h.xy, h.xy) * 5.0)) * 0.020;
-  float film = smoothstep(0.35, 0.75, wet) * smoothstep(edge, edge - 0.05, l);
-  float ripples = 0.005 * noise(p * 16.0 + normalize(p + 0.001) * time * 0.5);
-  float body = film * (0.014 + ripples);
-  float g = gather(), tails = smoothstep(0.40, 0.75, wet);
-  for (int i = 0; i < 4; i++) {
-    float q = length(p - strand(i));
-    float drop = (0.055 + 0.035 * g) * exp(-q * q * 26.0) + (0.10 + 0.06 * g) * exp(-q * 19.0);
-    body = max(body, film * 0.014 + tails * drop);
-  }
-  return max(bead * (1.0 - film), body) * smoothstep(edge + 0.01, edge - 0.03, l);
-}
-float ringOf(vec3 p) {
-  float l = length(p.xz);
-  // A machined ring with a groove, a wide collar and two locking ears
-  float d = smax(abs(l - 0.625) - 0.040, abs(p.y - 1.90) - 0.19, 0.035);
-  d = max(d, 0.016 - length(vec2(l - 0.665, p.y - 1.78)));
-  d = min(d, smax(abs(l - 0.645) - 0.075, abs(p.y - 2.10) - 0.040, 0.03));
-  vec3 e = vec3(abs(p.x * 0.8 + p.z * 0.6), p.y - 2.10, p.z * 0.8 - p.x * 0.6);
-  return min(d, length(max(abs(e - vec3(0.74, 0, 0)) - vec3(0.07, 0.022, 0.12), 0.0)) - 0.018);
-}
-float basket(vec3 p) {
-  float y = p.y - BASE;
-  float l = length(p.xz);
-  float d = smax((l - 0.535 - 0.05 * y) * 0.99, -y, 0.13);
-  return max(d, y - 0.6);
-}
-float drip(vec3 p) { return max(max(BASE + 0.003 - hang(p.xz) - p.y, p.y - BASE - 0.02), length(p.xz) - FIELD - 0.012) * 0.40; }
-// x: distance, y: how far along the handle
-vec2 handle(vec3 p) {
-  vec3 a = p - vec3(0.62, 1.93, -0.10), b = vec3(1.75, -0.05, -0.60);
-  float t = clamp(dot(a, b) / dot(b, b), 0.0, 1.0);
-  float r = t < 0.13 ? mix(0.052, 0.066, t / 0.13) : 0.078 + 0.050 * sin(clamp((t - 0.13) * 1.35, 0.0, 1.0) * 2.7);
-  return vec2((length(a - b * t) - r) * 0.8, t);
-}
-float machinery(vec3 p) { return min(min(ringOf(p), basket(p)), min(handle(p).x, wet > 0.001 ? drip(p) : 9.0)); }
-
-vec3 portafilter(vec3 c, vec3 o, vec3 d) {
-  if (machine < 0.01) return c;
-  o.y -= 2.0 * (1.0 - machine);
-  // Skip everything below the lowest drop.
-  if (max((o + d * 2.6).y, (o + d * 7.0).y) < TIP - 0.1) return c;
-  float t = 2.6, s = 1.0, near = 9.0, tn = t;
-  for (int i = 0; i < 100; i++) {
-    s = machinery(o + d * t);
-    if (s < near) { near = s; tn = t; }
-    if (s < 0.0007 || t > FAR) break;
-    t += s * 0.9;
-  }
-  float px = 0.004;
-  if (near > px) return c;
-  vec3 p = o + d * tn;
-  vec2 e = vec2(0.0016, -0.0016);
-  vec3 n = normalize(e.xyy * machinery(p + e.xyy) + e.yyx * machinery(p + e.yyx) + e.yxy * machinery(p + e.yxy) + e.xxx * machinery(p + e.xxx));
-  vec3 m = reflect(d, n), k;
-  float l = length(p.xz), facing = max(dot(-d, n), 0.0), fresnel = pow(1.0 - facing, 5.0);
-  vec2 grip = handle(p);
-  float hanging = hang(p.xz);
-  bool coffee = wet > 0.001 && hanging > 0.003 && drip(p) < 0.003;
-  if (coffee) {
-    // Tiger stripes: dark and pale threads pulled towards the middle
-    vec2 way = p.xz / max(l, 0.02);
-    float deepIn = log(l + 0.05) * 3.2 + time * 0.45;
-    float thread = 0.55 * noise(vec2(dot(way, vec2(3.1, 5.3)) + 7.0, deepIn)) + 0.30 * noise(vec2(dot(way, vec2(-9.0, 6.0)) + 3.0, deepIn * 1.7)) + 0.15 * noise(p.xz * 40.0);
-    float early = smoothstep(0.02, 0.35, blond);
-    k = flowColor(clamp(blond + (smoothstep(0.25, 0.75, thread) - 0.5) * 0.62 * early, 0.0, 1.0));
-    // Light bounces up from the table and glows through thin coffee.
-    k *= 0.58 + 0.42 * max(dot(n, normalize(vec3(-0.5, -0.5, -0.7))), 0.0) + 0.25 * facing;
-    k += flowColor(min(1.0, blond + 0.25)) * 0.22 * (1.0 - facing) * early;
-    float gloss = pow(max(dot(n, normalize(vec3(-0.42, -0.42, -0.80))), 0.0), 90.0) + 0.35 * pow(max(dot(n, normalize(vec3(0.55, -0.35, -0.75))), 0.0), 60.0);
-    k += vec3(1.0, 0.96, 0.90) * gloss * 0.75 + chrome(m) * (0.025 + 0.55 * fresnel);
-  } else if (grip.x < min(ringOf(p), basket(p)) && grip.y > 0.13) {
-    // Oiled walnut
-    vec3 q = p * vec3(2.2, 17.0, 17.0);
-    float grain = fbm(vec2(q.x + 0.8 * noise(q.yz * 0.4), q.y + q.z * 0.6));
-    k = mix(vec3(0.085, 0.036, 0.016), vec3(0.34, 0.165, 0.075), smoothstep(0.25, 0.75, grain));
-    k *= 0.40 + 0.75 * max(dot(n, normalize(vec3(-0.35, 0.75, -0.55))), 0.0) + 0.18 * day;
-    k += chrome(m) * (0.03 + 0.30 * fresnel);
-  } else {
-    k = chrome(m) * vec3(0.90, 0.91, 0.92);
-    float under = smoothstep(-0.55, -0.92, n.y) * step(l, 0.56);
-    // The basket is brushed, so its underside shows soft light instead of sharp reflections.
-    vec3 soft = mix(vec3(0.21, 0.235, 0.24), vec3(0.62), day) * (0.70 + 0.55 * smoothstep(-0.5, 0.5, -p.x - p.z * 0.7));
-    k = mix(k, soft * (0.94 + 0.10 * noise(vec2(l * 190.0, 1.0))), 0.85 * under);
-    vec4 h = hole(p.xz);
-    float open = smoothstep(0.31, 0.19, length(h.xy)) * step(length((p.xz * 25.0 - h.xy) / 25.0), FIELD - 0.012) * under;
-    k = mix(k, vec3(0.014, 0.010, 0.009), open);
-    k += 0.16 * under * step(length(p.xz), FIELD) * smoothstep(0.05, 0.0, abs(length(h.xy + vec2(0.03)) - 0.33)) * soft;
-    // Shade in the gap between ring and basket, and a warm bounce from the coffee
-    if (p.y < 1.80 && l > 0.50) k *= mix(0.30, 1.0, smoothstep(0.0, 0.055, abs(l - 0.575)));
-    k += flowColor(blond) * 0.22 * smoothstep(0.55, 1.0, wet) * under;
-  }
-  return mix(c, k, smoothstep(px, 0.0, near));
-}
-
 // One stream from the middle of the basket: almost black at first, then hazel, then pale once the good part is over.
 // The part above the rim is drawn after the glass, the rest inside it.
 vec3 streams(vec3 c, vec3 o, vec3 d, bool above) {
@@ -209,16 +85,7 @@ vec3 streams(vec3 c, vec3 o, vec3 d, bool above) {
     float t = -dot(q, d.xz) / dot(d.xz, d.xz);
     vec3 p = o + d * t;
     if (t < 0.0 || p.y > TIP + 0.16 || p.y < FLOOR || above != (!caught || p.y > RIM + 0.07) || (caught && surface(p - vec3(slide, 0, 0)) < 0.0)) continue;
-    // Falling liquid gets thinner, and sways a little like a mouse's tail.
-    float fall = max(0.0, TIP + 0.1 - p.y);
-    float w = (mix(0.017, 0.036, g) / sqrt(1.0 + 1.6 * fall) + 0.0016 * sin(p.y * 13.0 + time * 15.0)) * mix(0.55, 1.0, pour);
-    float sway = 0.012 * fall * sin(p.y * 4.0 + time * 3.1 + float(i));
-    // Before the stream is steady it comes in drops.
-    float drops = smoothstep(0.0, 0.25, sin(p.y * 7.0 + time * 13.0 + float(i) * 2.0) + pour * 3.4 - 1.0);
-    float x = (p.x - at.x - sway) / w;
-    vec3 k = flowColor(clamp(blond + 0.10 * (noise(vec2(p.y * 5.0 + time * 7.0, 3.0)) - 0.5), 0.0, 1.0));
-    k = k * (0.55 + 0.65 * smoothstep(1.0, -0.6, x)) + k * 0.5 * smoothstep(0.35, 0.0, abs(x - 0.55)) + vec3(1.0, 0.95, 0.86) * 0.38 * smoothstep(0.17, 0.0, abs(x + 0.45));
-    c = mix(c, k, smoothstep(w, w * 0.8, length(p.xz - at - vec2(sway, 0.0))) * drops);
+    c = thread(c, d, p, at, TIP + 0.1 - p.y, caught ? level : FLOOR, float(i));
   }
   return c;
 }
@@ -326,7 +193,7 @@ void main() {
   c = cup(o - g, d, c).rgb;
   c = rim(c, o - g, d);
   c = streams(c, o, d, true);
-  c = portafilter(c, o, d);
+  c = portafilter(c, o, d, false);
 
   color = finish(c + steam(s) * heat);
 }

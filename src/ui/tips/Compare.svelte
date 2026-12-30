@@ -4,6 +4,7 @@
   import { bar, Slosh } from '../../gl/bar';
   import basket from '../../gl/basket.frag?raw';
   import glass from '../../gl/glass.frag?raw';
+  import portafilter from '../../gl/portafilter.glsl?raw';
   import room from '../../gl/room.glsl?raw';
   import { calm, paint } from '../../gl/gl';
   import grains from '../../gl/grains.glsl?raw';
@@ -39,7 +40,7 @@
     }
     return { view: [yaw, 0.8], tool: [0, 0], needle: 0, press: 0, fine: mix(0.42, lever === 'finer' ? 0.95 : 0, shown), clumps: new Array(36).fill(0) };
   }, 0.8);
-  const drawGlass = paint(room + glass, (dt) => {
+  const drawGlass = paint(room + portafilter + glass, (dt) => {
     follow(dt);
     if (!held) spin *= Math.exp(-2 * dt);
     yaw += spin * dt;

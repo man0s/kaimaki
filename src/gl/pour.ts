@@ -2,6 +2,7 @@ import type { Timer } from '../lib/timer.svelte';
 import { bar, type Camera, type Slosh } from './bar';
 import { calm, paint } from './gl';
 import glass from './glass.frag?raw';
+import portafilter from './portafilter.glsl?raw';
 import room from './room.glsl?raw';
 
 const FULL = 0.05;
@@ -24,7 +25,7 @@ interface Options {
 export function pourScene({ timer, slosh, time, camera: goal, swaps = () => [] }: Options) {
   let level = swaps().length ? EMPTY : FULL, pour = 0, wet = 0, machine = 0, blond = 0.6, cup = 0, swap = 1;
   let camera: Camera | null = null;
-  return paint(room + glass, (dt) => {
+  return paint(room + portafilter + glass, (dt) => {
     const on = timer.running;
     const near = (value: number, to: number, speed: number) => value + (to - value) * (1 - Math.exp(-speed * dt));
     const [min, max] = time();

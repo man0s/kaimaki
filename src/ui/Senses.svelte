@@ -3,6 +3,7 @@
   import { bar, Slosh } from '../gl/bar';
   import { calm, paint } from '../gl/gl';
   import glass from '../gl/glass.frag?raw';
+  import portafilter from '../gl/portafilter.glsl?raw';
   import room from '../gl/room.glsl?raw';
   import { i18n } from '../lib/i18n.svelte';
   import { app } from '../lib/store.svelte';
@@ -29,7 +30,7 @@
 
   const slosh = new Slosh();
   let tint: number[] = [...TINT.sour];
-  const scene = paint(room + glass, (dt) => {
+  const scene = paint(room + portafilter + glass, (dt) => {
     const goal = TINT[sample];
     tint = tint.map((v, i) => v + (goal[i]! - v) * (1 - Math.exp(-3 * dt)));
     return { level: 0.08, mark: -2, tilt: slosh.step(dt), heat: 0, clear: 1, tint, spin: 0, pour: 0, blond: 0.6, zoom: 1.0, lift: 0.02, shift: 0, view: 0.325, ...bar() };
