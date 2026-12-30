@@ -1,0 +1,43 @@
+{
+  "name": "kaimaki",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "description": "Dial in your espresso by taste, one change at a time. With freddo, Greek coffee and taste training.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "check": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings"
+  },
+  "dependencies": {
+    "@fontsource-variable/manrope": "^6.0.0",
+    "idb": "^8.0.4"
+  },
+  "devDependencies": {
+    "@sveltejs/ts-content-mapper": "^0.2.2",
+    "@sveltejs/vite-plugin-svelte": "^7.4.0",
+    "svelte": "^5.63.1",
+    "svelte-check": "^4.8.2",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vite-plugin-pwa": "^2.0.0",
+    "vitest": "^5.1.2",
+    "workbox-build": "^7.4.1",
+    "workbox-window": "^7.4.1"
+  },
+  "overrides": {
+    "glob": "^15.0.20",
+    "minimatch": "^11.0.31"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "homepage": "https://man0s.github.io/kaimaki/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/man0s/kaimaki.git"
+  }
+}

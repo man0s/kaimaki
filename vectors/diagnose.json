@@ -1,0 +1,19 @@
+[
+  { "name": "balanced shot is kept", "roast": "medium", "recipe": [18, 36, 10, 92], "time": 28, "taste": [0, 0], "flags": [], "expect": ["good", "none", [18, 36, 10, 92]] },
+  { "name": "sour and bitter with perfect numbers is prep, not recipe", "roast": "medium", "recipe": [18, 36, 10, 92], "time": 28, "taste": [0.1, 0], "flags": ["both"], "expect": ["uneven", "prep", [18, 36, 10, 92]] },
+  { "name": "still uneven after prep goes coarser", "roast": "medium", "recipe": [18, 36, 10, 92], "time": 28, "taste": [0, 0], "flags": ["uneven"], "unevenBefore": true, "expect": ["uneven", "coarser", [18, 36, 11, 92]] },
+  { "name": "fast and sour goes finer", "roast": "medium", "recipe": [18, 36, 10, 92], "time": 17, "taste": [-0.8, 0], "flags": [], "expect": ["under", "finer", [18, 36, 8, 92]] },
+  { "name": "grinder numbered the other way", "roast": "medium", "finer": "higher", "recipe": [18, 36, 10, 92], "time": 17, "taste": [-0.5, 0], "flags": [], "expect": ["under", "finer", [18, 36, 11, 92]] },
+  { "name": "sour on time pulls longer", "roast": "medium", "recipe": [18, 36, 10, 92], "time": 28, "taste": [-0.5, 0], "flags": [], "expect": ["under", "longer", [18, 39.5, 10, 92]] },
+  { "name": "sour at the longest ratio goes hotter", "roast": "medium", "recipe": [18, 45, 10, 92], "time": 28, "taste": [-0.5, 0], "flags": [], "expect": ["under", "hotter", [18, 45, 10, 93]] },
+  { "name": "sour with nothing left to turn points at water", "roast": "medium", "recipe": [18, 45, 10, null], "time": 28, "taste": [-0.5, 0], "flags": [], "expect": ["under", "water", [18, 45, 10, null]] },
+  { "name": "slow yet sour goes coarser", "roast": "medium", "recipe": [18, 36, 10, 92], "time": 45, "taste": [-0.5, 0], "flags": [], "expect": ["uneven", "coarser", [18, 36, 11, 92]] },
+  { "name": "bitter on time stops earlier", "roast": "medium", "recipe": [18, 36, 10, 92], "time": 28, "taste": [0.5, 0], "flags": [], "expect": ["over", "shorter", [18, 32.5, 10, 92]] },
+  { "name": "bitter at the shortest ratio goes cooler", "roast": "dark", "recipe": [18, 23.5, 10, 90], "time": 25, "taste": [0.5, 0], "flags": [], "expect": ["over", "cooler", [18, 23.5, 10, 89]] },
+  { "name": "slow and bitter goes coarser", "roast": "dark", "recipe": [18, 32, 10, 90], "time": 38, "taste": [0.5, 0], "flags": [], "expect": ["over", "coarser", [18, 32, 11, 90]] },
+  { "name": "fast and bitter is channelling", "roast": "medium", "recipe": [18, 36, 10, 92], "time": 16, "taste": [0.5, 0], "flags": [], "expect": ["uneven", "prep", [18, 36, 10, 92]] },
+  { "name": "drying finish goes coarser", "roast": "medium", "recipe": [18, 36, 10, 92], "time": 28, "taste": [0, 0], "flags": ["drying"], "expect": ["over", "coarser", [18, 36, 11, 92]] },
+  { "name": "balanced but thin uses less water", "roast": "medium", "recipe": [18, 36, 10, 92], "time": 28, "taste": [0, -0.6], "flags": [], "expect": ["weak", "shorter", [18, 32.5, 10, 92]] },
+  { "name": "balanced but heavy uses more water", "roast": "medium", "recipe": [18, 36, 10, 92], "time": 28, "taste": [0, 0.6], "flags": [], "expect": ["strong", "longer", [18, 39.5, 10, 92]] },
+  { "name": "no grinder number still gives a direction", "roast": "medium", "recipe": [18, 36, null, null], "time": 17, "taste": [-0.5, 0], "flags": [], "expect": ["under", "finer", [18, 36, null, null]] }
+]

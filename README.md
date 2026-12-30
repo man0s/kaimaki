@@ -1,0 +1,88 @@
+<div align="center">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/brand/logo-dark.svg">
+  <img src="docs/brand/logo-light.svg" width="300" alt="Kaimaki">
+</picture>
+
+**Better espresso, one change at a time.**
+
+[![Site](https://github.com/man0s/kaimaki/actions/workflows/site.yaml/badge.svg)](https://github.com/man0s/kaimaki/actions/workflows/site.yaml) [![MIT license](https://img.shields.io/badge/license-MIT-0b6e78)](LICENSE)
+
+### [☕ Open Kaimaki](https://man0s.github.io/kaimaki/)
+
+<br>
+
+<img src="public/screens/espresso.png" width="24%" alt="An espresso running from a bottomless portafilter into a double-walled glass">
+<img src="public/screens/advice.png" width="24%" alt="Advice after a sour shot: let it run longer">
+<img src="public/screens/freddo.png" width="24%" alt="A freddo cappuccino with ice">
+<img src="public/screens/greek.png" width="24%" alt="Greek coffee rising in a copper briki">
+
+</div>
+
+## Hello 👋
+
+18 grams in, 36 out, 28 seconds. Everything looks right, and the espresso is still sour, or bitter, or somehow both.
+
+Numbers cannot tell you why. Your tongue can. Kaimaki asks how the shot tastes and gives you **one thing to change**, never three, so you always know what helped.
+
+The name is the foam on a Greek coffee. A good one means it was made with care.
+
+## What you get
+
+| Feature | What it does for you |
+|---|---|
+| 👅 **Advice by taste** | Mark the shot on a map from sour to bitter and thin to strong. You get one change, the new number and the reason. |
+| 🌀 **Sour and bitter at once** | The case that confuses most people. It usually means uneven flow, so Kaimaki leaves the recipe alone and works on the puck. |
+| ⚙️ **Learns your grinder** | After a few shots it knows how many seconds one step is worth on *your* grinder. |
+| 🥃 **Three-cup test** | One shot in three cups, with a chime for each swap. Taste for yourself what comes first and what comes last. |
+| 🍋 **Sour or bitter?** | A ten-minute exercise with lemon, cocoa and tea, then a blind tasting. |
+| 🧊 **Freddo** | Espresso or cappuccino, step by step, with timers for the frother. |
+| 🔥 **Greek coffee** | Amounts for one to four cups, from sketos to glykos. It remembers when the foam rises on *your* stove and warns you before it does. |
+| 📖 **A guide to play with** | Stir a cup, clump a puck, turn a bean, stop a shot too late. |
+| 🌍 **English and Greek** | Light and dark. Works offline. |
+
+## Install
+
+Kaimaki is a web app, so there is nothing to download. Open **[man0s.github.io/kaimaki](https://man0s.github.io/kaimaki/)** and:
+
+- **Android, Windows, Mac, Linux (Chrome or Edge):** *Setup › Install Kaimaki*
+- **iPhone and iPad (Safari):** *Share › Add to Home Screen*
+
+Your journal is stored in the browser. *Setup › Save a backup* writes it to a file.
+
+An Android app is planned.
+
+## How the advice works
+
+1. **Uneven first.** Sour and bitter together, or spraying, means water found shortcuts. Fix the puck before the recipe.
+2. **Then time.** Far outside the usual window for the roast, the grind is the lever.
+3. **Then the ratio.** If the time is fine, the grind stays. Sour shots run longer, bitter ones stop earlier.
+4. **Then heat,** if your machine lets you set it.
+
+The rules are in [`src/core/diagnose.ts`](src/core/diagnose.ts). They are rules of thumb, not laws: if it tastes good, it is right.
+
+## For developers
+
+```sh
+npm install
+npm run dev      # http://localhost:5173/kaimaki/
+npm run check    # types
+npm test         # logic
+npm run build
+```
+
+| Folder | What is in it |
+|---|---|
+| `src/core` | The coffee logic. Plain TypeScript without a browser, checked against `vectors/` so that another app can be held to the same answers. |
+| `src/gl` | The scenes. Each is one WebGL2 fragment shader, ray-marched, with no 3D library and no image files. |
+| `src/i18n` | The words. A language is one file, and the type checker lists anything missing. |
+| `src/ui` | Svelte 5 components. |
+
+**Adding a language:** copy `src/i18n/en.ts`, translate it, and add it to `src/lib/i18n.svelte.ts`.
+
+Issues and pull requests are welcome, most of all from people who disagree with the advice and can say what the shot tasted like.
+
+## License
+
+[MIT](LICENSE)
