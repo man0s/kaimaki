@@ -3,7 +3,7 @@ import type { Messages } from './en';
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
 export const el: Messages = {
-  tagline: 'Καλύτερος espresso, λιγότερο depresso',
+  tagline: 'Καλύτερος espresso, λιγότερο άγχος',
   nav: { main: 'Κύριο μενού', brew: 'Φτιάξε', beans: 'Καφέδες', guide: 'Οδηγός', setup: 'Ρυθμίσεις' },
   update: 'Υπάρχει νέα έκδοση. Φόρτωσέ την',
   notStored: 'Αυτός ο browser δεν αποθηκεύει τίποτα αυτή τη στιγμή. Οι καφέδες σου θα χαθούν όταν κλείσεις τη σελίδα.',
@@ -15,7 +15,7 @@ export const el: Messages = {
 
   drinks: { label: 'Ρόφημα', espresso: 'Espresso', freddo: 'Freddo', greek: 'Ελληνικός' },
   brew: {
-    welcome: 'Καλύτερος εσπρέσο, μία αλλαγή τη φορά',
+    welcome: 'Καλύτερος espresso, λιγότερο άγχος',
     how: 'Χρονομέτρησε, δείξε τι γεύση έχει, και το Kaimaki σου λέει το ένα πράγμα που αξίζει να αλλάξεις.',
     which: 'Ποιον καφέ έχεις;',
     beans: 'Καφές',
