@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { FRAPPE_COFFEE, FREDDO_MILK, FREDDO_RATIO, FREDDO_TIME, freddoSteps, freddoYield, COLD_SUGAR, SWEETNESS, timeFor, type FreddoKind, type FreddoStep, type Sweetness } from '../core/drinks';
+  import { FRAPPE_COFFEE, FREDDO_KINDS, FREDDO_MILK, FREDDO_RATIO, FREDDO_TIME, freddoSteps, freddoYield, COLD_SUGAR, SWEETNESS, timeFor, type FreddoKind, type FreddoStep, type Sweetness } from '../core/drinks';
   import { ROASTS, round } from '../core/roast';
   import { bar, Slosh } from '../gl/bar';
   import shader from '../gl/freddo.frag?raw';
@@ -19,8 +19,8 @@
   const t = $derived(i18n.t);
   const timer = new Timer();
   const slosh = new Slosh();
-  let kind = $state<FreddoKind>('espresso');
-  let sweetness = $state<Sweetness>('none');
+  const kind = $derived<FreddoKind>(app.settings.usual?.freddo ?? 'espresso');
+  const sweetness = $derived<Sweetness>(app.settings.usual?.freddoSugar ?? 'none');
   let index = $state(-1);
   let open = $state(false);
 
@@ -37,7 +37,7 @@
   const values = $derived<[string, string][]>([
     ...(frappe
       ? [[t.freddo.instant, t.spoons(FRAPPE_COFFEE)] as [string, string]]
-      : ([[t.coffeeIn, `${recipe.dose} g`], [t.drinks.espresso, `${recipe.yield} g`], [t.guide.ratio, `1 : ${round(recipe.yield / recipe.dose, 0.1)}`]] as [string, string][])),
+      : ([[t.coffeeIn, `${recipe.dose} g`], [t.espressoOut, `${recipe.yield} g`], [t.guide.ratio, `1 : ${round(recipe.yield / recipe.dose, 0.1)}`]] as [string, string][])),
     [t.sugar.label, t.spoons(sugar)],
   ]);
   const steps = $derived<Step[]>(
@@ -133,23 +133,23 @@
 <h1 class="hidden">Freddo</h1>
 <Stage {scene} {slosh} bind:width bind:height drinks>
   {#if index < 0}
-    {#if !open}
-      <fieldset class="choice">
-        <legend class="hidden">{t.freddo.kind}</legend>
-        {#each ['espresso', 'cappuccino', 'frappe'] as const as k (k)}<label><input type="radio" name="kind" value={k} bind:group={kind} />{t.freddo[k]}</label>{/each}
-      </fieldset>
-    {/if}
-    <Counter bind:open {values}>
+    <Counter bind:open {values} flow={!frappe}>
       <fieldset class="choice">
         <legend class="hidden">{t.sugar.label}</legend>
-        {#each SWEETNESS as s (s)}<label><input type="radio" name="sweetness" value={s} bind:group={sweetness} />{t.sugar[s]}</label>{/each}
+        {#each SWEETNESS as s (s)}<label><input type="radio" name="sweetness" value={s} checked={sweetness === s} onchange={() => app.saveUsual({ freddoSugar: s })} />{t.sugar[s]}</label>{/each}
       </fieldset>
       {#if !frappe}
-        <Stepper row label={t.drinks.espresso} value={app.freddo} step={1} min={20} max={90} unit="g" onchange={(freddo) => app.saveSettings({ freddo })} />
+        <Stepper row label={t.espressoOut} value={app.freddo} step={1} min={20} max={90} unit="g" onchange={(freddo) => app.saveSettings({ freddo })} />
         {#if kind === 'cappuccino'}<Stepper row label={t.freddo.milk} value={milkMl} step={10} min={30} max={200} unit="ml" onchange={(milk) => app.saveSettings({ milk })} />{/if}
         <Recommended coffee={recipe.dose} out={recipe.yield} unit="g" ratio={FREDDO_RATIO} onreset={app.freddo === freddoYield(app.dose) ? undefined : () => app.saveSettings({ freddo: undefined })} />
       {/if}
     </Counter>
+    {#if !open}
+      <fieldset class="choice">
+        <legend class="hidden">{t.freddo.kind}</legend>
+        {#each FREDDO_KINDS as k (k)}<label><input type="radio" name="kind" value={k} checked={kind === k} onchange={() => app.saveUsual({ freddo: k })} />{t.freddo[k]}</label>{/each}
+      </fieldset>
+    {/if}
     <button class="btn primary go" onclick={() => (index = 0)}>{frappe ? t.freddo.frappeStart : t.freddo.start}</button>
   {:else}
     <Guided {steps} bind:index {timer} ontimed={timed} onclose={() => (index = -1)} />

@@ -1,4 +1,5 @@
 import type { Lever } from '../core/diagnose';
+import { FREDDO_KINDS, SWEETNESS, type FreddoKind, type Sweetness } from '../core/drinks';
 import type { Bean, Best, Grinder, Recipe, Shot } from '../core/types';
 import type { Settings } from './settings';
 
@@ -40,10 +41,13 @@ const isShot = (v: unknown): v is Shot =>
   (v.trial === undefined || (obj(v.trial) && isLever(v.trial.lever) && text(v.trial.from) && ['better', 'same', 'worse'].includes(v.trial.verdict as string)));
 const isGrinder = (v: unknown): v is Grinder =>
   obj(v) && typeof v.id === 'string' && typeof v.name === 'string' && (v.finer === 'lower' || v.finer === 'higher') && num(v.grindStep) && v.grindStep > 0;
+const isUsual = (v: unknown) =>
+  v === undefined || (obj(v) && (v.freddo === undefined || FREDDO_KINDS.includes(v.freddo as FreddoKind)) &&
+  [v.freddoSugar, v.greekSugar].every((s) => s === undefined || SWEETNESS.includes(s as Sweetness)) && (v.cups === undefined || [1, 2, 3, 4].includes(v.cups as number)));
 const isSettings = (v: unknown): v is Settings =>
   obj(v) && Array.isArray(v.grinders) && v.grinders.every(isGrinder) && v.grinders.some((g) => g.id === v.grinderId) &&
   typeof v.hasTemp === 'boolean' && num(v.dose) && v.dose > 0 && (v.activeBeanId === null || typeof v.activeBeanId === 'string') &&
-  numbers(v.rises) && maybe(v.palate) && maybe(v.pre) && maybe(v.freddo) && maybe(v.milk) && (v.greek === undefined || (obj(v.greek) && num(v.greek.water) && num(v.greek.coffee))) && maybe(v.backupAt);
+  numbers(v.rises) && maybe(v.palate) && maybe(v.pre) && maybe(v.freddo) && maybe(v.milk) && (v.greek === undefined || (obj(v.greek) && num(v.greek.water) && num(v.greek.coffee))) && isUsual(v.usual) && maybe(v.backupAt);
 
 /** Reads a backup file, or throws without touching anything when it is not one. */
 export function parseBackup(text: string): Backup {

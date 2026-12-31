@@ -10,7 +10,7 @@ export const el: Messages = {
   close: 'Κλείσιμο', cancel: 'Άκυρο', next: 'Επόμενο', done: 'Τέλος',
   roast: { light: 'Ανοιχτό', medium: 'Μεσαίο', dark: 'Σκούρο' },
   roasted: { light: 'Ανοιχτό καβούρδισμα', medium: 'Μεσαίο καβούρδισμα', dark: 'Σκούρο καβούρδισμα' },
-  coffeeIn: 'Καφές', inCup: 'Στο φλιτζάνι', grinder: 'Μύλος', water: 'Νερό', time: 'Χρόνος', temperature: 'Θερμοκρασία',
+  coffeeIn: 'Καφές', inCup: 'Στο φλιτζάνι', espressoOut: 'Espresso', grinder: 'Μύλος', water: 'Νερό', time: 'Χρόνος', temperature: 'Θερμοκρασία',
   less: (label) => `Λιγότερο: ${label}`, more: (label) => `Περισσότερο: ${label}`,
 
   drinks: { label: 'Ρόφημα', espresso: 'Espresso', freddo: 'Freddo', greek: 'Ελληνικός' },

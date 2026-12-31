@@ -49,7 +49,7 @@
   nav { display: flex; justify-content: center; gap: 0.25rem; }
   a { display: grid; place-items: center; min-height: 2.75rem; padding-inline: clamp(0.6rem, 3.6vw, 1rem); white-space: nowrap; border-radius: 99rem; font-weight: 650; color: inherit; text-decoration: none; }
   a[aria-current] { background: var(--glass); }
-  .tray { display: grid; margin-top: auto; padding: 0.75rem 1.1rem 0.6rem; border-radius: 2rem; background: light-dark(#ffffffb8, #ffffff17); backdrop-filter: blur(24px) saturate(1.3); -webkit-backdrop-filter: blur(24px) saturate(1.3); box-shadow: inset 0 1px 0 #ffffff33; }
+  .tray { display: grid; grid-template-columns: minmax(0, 1fr); margin-top: auto; padding: 0.75rem 1.1rem 0.6rem; border-radius: 2rem; background: light-dark(#ffffffb8, #ffffff17); backdrop-filter: blur(24px) saturate(1.3); -webkit-backdrop-filter: blur(24px) saturate(1.3); box-shadow: inset 0 1px 0 #ffffff33; }
   .tray :global(.go) { min-height: 3.75rem; border-radius: 1.9rem; font-size: 1.1rem; }
   .tray :global(.late) { min-height: 2.75rem; border: 0; background: none; font-weight: 600; }
   @media (min-aspect-ratio: 9/10) {

@@ -8,7 +8,7 @@ export const vi: Messages = {
   close: 'Đóng', cancel: 'Hủy', next: 'Tiếp', done: 'Xong',
   roast: { light: 'Nhạt', medium: 'Vừa', dark: 'Đậm' },
   roasted: { light: 'Rang nhạt', medium: 'Rang vừa', dark: 'Rang đậm' },
-  coffeeIn: 'Cà phê', inCup: 'Trong tách', grinder: 'Cối xay', water: 'Nước', time: 'Thời gian', temperature: 'Nhiệt độ',
+  coffeeIn: 'Cà phê', inCup: 'Trong tách', espressoOut: 'Espresso', grinder: 'Cối xay', water: 'Nước', time: 'Thời gian', temperature: 'Nhiệt độ',
   less: (label) => `Giảm: ${label}`, more: (label) => `Tăng: ${label}`,
 
   drinks: { label: 'Đồ uống', espresso: 'Espresso', freddo: 'Freddo', greek: 'Hy Lạp' },

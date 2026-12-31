@@ -8,7 +8,7 @@ export const ja: Messages = {
   close: '閉じる', cancel: 'キャンセル', next: '次へ', done: '完了',
   roast: { light: '浅煎り', medium: '中煎り', dark: '深煎り' },
   roasted: { light: '浅煎り', medium: '中煎り', dark: '深煎り' },
-  coffeeIn: '粉量', inCup: '抽出量', grinder: 'グラインダー', water: '水', time: '時間', temperature: '湯温',
+  coffeeIn: '粉量', inCup: '抽出量', espressoOut: 'エスプレッソ', grinder: 'グラインダー', water: '水', time: '時間', temperature: '湯温',
   less: (label) => `減らす：${label}`, more: (label) => `増やす：${label}`,
 
   drinks: { label: 'ドリンク', espresso: 'エスプレッソ', freddo: 'フレッド', greek: 'ギリシャ' },

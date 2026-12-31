@@ -10,7 +10,7 @@ export const fr: Messages = {
   close: 'Fermer', cancel: 'Annuler', next: 'Suivant', done: 'Terminé',
   roast: { light: 'Claire', medium: 'Moyenne', dark: 'Foncée' },
   roasted: { light: 'Torréfaction claire', medium: 'Torréfaction moyenne', dark: 'Torréfaction foncée' },
-  coffeeIn: 'Café', inCup: 'En tasse', grinder: 'Moulin', water: 'Eau', time: 'Temps', temperature: 'Température',
+  coffeeIn: 'Café', inCup: 'En tasse', espressoOut: 'Espresso', grinder: 'Moulin', water: 'Eau', time: 'Temps', temperature: 'Température',
   less: (label) => `Moins : ${label}`, more: (label) => `Plus : ${label}`,
 
   drinks: { label: 'Boisson', espresso: 'Espresso', freddo: 'Freddo', greek: 'Grec' },

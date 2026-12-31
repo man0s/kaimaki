@@ -168,6 +168,10 @@ class App {
     await this.#write(putSettings($state.snapshot(this.settings)));
   }
 
+  saveUsual(change: Settings['usual']) {
+    return this.saveSettings({ usual: { ...this.settings.usual, ...change } });
+  }
+
   async saveBean(bean: Bean) {
     const i = this.beans.findIndex((b) => b.id === bean.id);
     if (i < 0) this.beans.unshift(bean);

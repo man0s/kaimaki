@@ -18,8 +18,8 @@
   const STEPS = ['mix', 'heat', 'pour', 'settle', 'enjoy'] as const;
   const t = $derived(i18n.t);
   const timer = new Timer();
-  let cups = $state(1);
-  let sweetness = $state<Sweetness>('medium');
+  const cups = $derived(app.settings.usual?.cups ?? 1);
+  const sweetness = $derived<Sweetness>(app.settings.usual?.greekSugar ?? 'medium');
   let index = $state(-1);
 
   const cup = $derived(app.settings.greek ?? GREEK_CUP);
@@ -79,11 +79,10 @@
 <h1 class="hidden">{t.drinks.greek}</h1>
 <Stage {scene} bind:width bind:height drinks>
   {#if index < 0}
-    {#if !open}<Stepper row label={t.greek.cups} value={cups} step={1} min={1} max={4} onchange={(v) => (cups = Math.round(v))} />{/if}
     <Counter bind:open {values}>
       <fieldset class="choice">
         <legend class="hidden">{t.sugar.label}</legend>
-        {#each SWEETNESS as s (s)}<label><input type="radio" name="sweetness" value={s} bind:group={sweetness} />{t.sugar[s]}</label>{/each}
+        {#each SWEETNESS as s (s)}<label><input type="radio" name="sweetness" value={s} checked={sweetness === s} onchange={() => app.saveUsual({ greekSugar: s })} />{t.sugar[s]}</label>{/each}
       </fieldset>
       <fieldset class="choice">
         <legend class="hidden">{t.greek.heatOn}</legend>
@@ -94,6 +93,7 @@
       <Stepper row label={t.greek.coffee} value={recipe.coffee} step={0.5 * cups} min={3 * cups} max={20 * cups} unit="g" onchange={(v) => app.saveSettings({ greek: { ...cup, coffee: v / cups } })} />
       <Recommended coffee={recipe.coffee} out={recipe.water} unit="ml" ratio={GREEK_RATIO} onreset={cup.water === GREEK_CUP.water && cup.coffee === GREEK_CUP.coffee ? undefined : () => app.saveSettings({ greek: undefined })} />
     </Counter>
+    {#if !open}<Stepper row label={t.greek.cups} value={cups} step={1} min={1} max={4} onchange={(v) => app.saveUsual({ cups: Math.round(v) })} />{/if}
     <button class="btn primary go" onclick={() => (index = 0)}>{t.greek.start}</button>
   {:else}
     <Guided {steps} bind:index {timer} ontimed={timed} onclose={() => (index = -1)} />

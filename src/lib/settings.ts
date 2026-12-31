@@ -1,3 +1,4 @@
+import type { FreddoKind, Sweetness } from '../core/drinks';
 import { FIRST_GRINDER } from '../core/grinder';
 import type { Gear, Grinder } from '../core/types';
 
@@ -23,6 +24,8 @@ export interface Settings {
   sound?: boolean;
   /** Greek coffee in hot sand instead of on the stove */
   sand?: boolean;
+  /** What you picked last time, so your usual is ready */
+  usual?: { freddo?: FreddoKind; freddoSugar?: Sweetness; cups?: number; greekSugar?: Sweetness };
   /** When the last backup was saved, or put off */
   backupAt?: number;
 }

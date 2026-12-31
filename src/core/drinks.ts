@@ -19,6 +19,7 @@ export function greekRecipe(cups: number, sweetness: Sweetness, cup = GREEK_CUP)
 }
 
 export type FreddoKind = 'espresso' | 'cappuccino' | 'frappe';
+export const FREDDO_KINDS: FreddoKind[] = ['espresso', 'cappuccino', 'frappe'];
 export type FreddoStep = 'pull' | 'sugar' | 'shake' | 'strain' | 'milk' | 'enjoy' | 'mix' | 'froth' | 'fill' | 'sip';
 /** Seconds for the steps that run on a clock */
 export const FREDDO_TIME = { shake: 15, milk: 30, froth: 15 } as const;

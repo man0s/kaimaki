@@ -16,7 +16,7 @@ export const ar: Messages = {
   close: 'إغلاق', cancel: 'إلغاء', next: 'التالي', done: 'تم',
   roast: { light: 'فاتح', medium: 'متوسط', dark: 'داكن' },
   roasted: { light: 'تحميص فاتح', medium: 'تحميص متوسط', dark: 'تحميص داكن' },
-  coffeeIn: 'البن', inCup: 'في الكوب', grinder: 'المطحنة', water: 'الماء', time: 'الوقت', temperature: 'الحرارة',
+  coffeeIn: 'البن', inCup: 'في الكوب', espressoOut: 'إسبريسو', grinder: 'المطحنة', water: 'الماء', time: 'الوقت', temperature: 'الحرارة',
   less: (label) => `أقل: ${label}`, more: (label) => `أكثر: ${label}`,
 
   drinks: { label: 'المشروب', espresso: 'إسبريسو', freddo: 'فريدو', greek: 'يونانية' },

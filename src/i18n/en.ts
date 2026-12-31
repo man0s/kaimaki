@@ -13,7 +13,7 @@ export const en = {
   close: 'Close', cancel: 'Cancel', next: 'Next', done: 'Done',
   roast: { light: 'Light', medium: 'Medium', dark: 'Dark' } satisfies Record<Roast, string>,
   roasted: { light: 'Light roast', medium: 'Medium roast', dark: 'Dark roast' } satisfies Record<Roast, string>,
-  coffeeIn: 'Coffee in', inCup: 'In the cup', grinder: 'Grinder', water: 'Water', time: 'Time', temperature: 'Temperature',
+  coffeeIn: 'Coffee in', inCup: 'Espresso out', espressoOut: 'Espresso out', grinder: 'Grinder', water: 'Water', time: 'Time', temperature: 'Temperature',
   less: (label: string) => `Less: ${label}`, more: (label: string) => `More: ${label}`,
 
   drinks: { label: 'Drink', espresso: 'Espresso', freddo: 'Freddo', greek: 'Greek' },

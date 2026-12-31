@@ -8,7 +8,7 @@ export const tr: Messages = {
   close: 'Kapat', cancel: 'Vazgeç', next: 'İleri', done: 'Bitti',
   roast: { light: 'Açık', medium: 'Orta', dark: 'Koyu' },
   roasted: { light: 'Açık kavrum', medium: 'Orta kavrum', dark: 'Koyu kavrum' },
-  coffeeIn: 'Kahve', inCup: 'Fincanda', grinder: 'Değirmen', water: 'Su', time: 'Süre', temperature: 'Sıcaklık',
+  coffeeIn: 'Kahve', inCup: 'Fincanda', espressoOut: 'Espresso', grinder: 'Değirmen', water: 'Su', time: 'Süre', temperature: 'Sıcaklık',
   less: (label) => `Azalt: ${label}`, more: (label) => `Artır: ${label}`,
 
   drinks: { label: 'İçecek', espresso: 'Espresso', freddo: 'Freddo', greek: 'Yunan' },

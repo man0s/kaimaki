@@ -13,7 +13,7 @@ export const ro: Messages = {
   close: 'Închide', cancel: 'Anulează', next: 'Înainte', done: 'Gata',
   roast: { light: 'Deschisă', medium: 'Medie', dark: 'Închisă' },
   roasted: { light: 'Prăjire deschisă', medium: 'Prăjire medie', dark: 'Prăjire închisă' },
-  coffeeIn: 'Cafea', inCup: 'În ceașcă', grinder: 'Râșniță', water: 'Apă', time: 'Timp', temperature: 'Temperatură',
+  coffeeIn: 'Cafea', inCup: 'În ceașcă', espressoOut: 'Espresso', grinder: 'Râșniță', water: 'Apă', time: 'Timp', temperature: 'Temperatură',
   less: (label) => `Mai puțin: ${label}`, more: (label) => `Mai mult: ${label}`,
 
   drinks: { label: 'Băutură', espresso: 'Espresso', freddo: 'Freddo', greek: 'Grecească' },

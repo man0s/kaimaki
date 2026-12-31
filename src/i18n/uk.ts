@@ -13,7 +13,7 @@ export const uk: Messages = {
   close: 'Закрити', cancel: 'Скасувати', next: 'Далі', done: 'Готово',
   roast: { light: 'Світле', medium: 'Середнє', dark: 'Темне' },
   roasted: { light: 'Світле обсмаження', medium: 'Середнє обсмаження', dark: 'Темне обсмаження' },
-  coffeeIn: 'Кава', inCup: 'У чашці', grinder: 'Помел', water: 'Вода', time: 'Час', temperature: 'Температура',
+  coffeeIn: 'Кава', inCup: 'У чашці', espressoOut: 'Еспресо', grinder: 'Помел', water: 'Вода', time: 'Час', temperature: 'Температура',
   less: (label) => `Менше: ${label}`, more: (label) => `Більше: ${label}`,
 
   drinks: { label: 'Напій', espresso: 'Еспресо', freddo: 'Фредо', greek: 'Грецька' },

@@ -8,7 +8,7 @@ export const zh: Messages = {
   close: '关闭', cancel: '取消', next: '下一步', done: '完成',
   roast: { light: '浅烘', medium: '中烘', dark: '深烘' },
   roasted: { light: '浅度烘焙', medium: '中度烘焙', dark: '深度烘焙' },
-  coffeeIn: '粉量', inCup: '液重', grinder: '磨豆机', water: '水', time: '时间', temperature: '水温',
+  coffeeIn: '粉量', inCup: '液重', espressoOut: '浓缩', grinder: '磨豆机', water: '水', time: '时间', temperature: '水温',
   less: (label) => `减少：${label}`, more: (label) => `增加：${label}`,
 
   drinks: { label: '饮品', espresso: '浓缩', freddo: 'Freddo', greek: '希腊咖啡' },

@@ -8,7 +8,7 @@ export const id: Messages = {
   close: 'Tutup', cancel: 'Batal', next: 'Lanjut', done: 'Selesai',
   roast: { light: 'Terang', medium: 'Sedang', dark: 'Gelap' },
   roasted: { light: 'Sangrai terang', medium: 'Sangrai sedang', dark: 'Sangrai gelap' },
-  coffeeIn: 'Kopi', inCup: 'Di cangkir', grinder: 'Gilingan', water: 'Air', time: 'Waktu', temperature: 'Suhu',
+  coffeeIn: 'Kopi', inCup: 'Di cangkir', espressoOut: 'Espresso', grinder: 'Gilingan', water: 'Air', time: 'Waktu', temperature: 'Suhu',
   less: (label) => `Kurangi: ${label}`, more: (label) => `Tambah: ${label}`,
 
   drinks: { label: 'Minuman', espresso: 'Espresso', freddo: 'Freddo', greek: 'Yunani' },

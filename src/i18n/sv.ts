@@ -10,7 +10,7 @@ export const sv: Messages = {
   close: 'Stäng', cancel: 'Avbryt', next: 'Nästa', done: 'Klar',
   roast: { light: 'Ljus', medium: 'Mellan', dark: 'Mörk' },
   roasted: { light: 'Ljusrost', medium: 'Mellanrost', dark: 'Mörkrost' },
-  coffeeIn: 'Kaffe', inCup: 'I koppen', grinder: 'Kvarn', water: 'Vatten', time: 'Tid', temperature: 'Temperatur',
+  coffeeIn: 'Kaffe', inCup: 'I koppen', espressoOut: 'Espresso', grinder: 'Kvarn', water: 'Vatten', time: 'Tid', temperature: 'Temperatur',
   less: (label) => `Mindre: ${label}`, more: (label) => `Mer: ${label}`,
 
   drinks: { label: 'Dryck', espresso: 'Espresso', freddo: 'Freddo', greek: 'Grekiskt' },

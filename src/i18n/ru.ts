@@ -12,7 +12,7 @@ export const ru: Messages = {
   close: 'Закрыть', cancel: 'Отмена', next: 'Дальше', done: 'Готово',
   roast: { light: 'Светлая', medium: 'Средняя', dark: 'Тёмная' },
   roasted: { light: 'Светлая обжарка', medium: 'Средняя обжарка', dark: 'Тёмная обжарка' },
-  coffeeIn: 'Кофе', inCup: 'В чашке', grinder: 'Помол', water: 'Вода', time: 'Время', temperature: 'Температура',
+  coffeeIn: 'Кофе', inCup: 'В чашке', espressoOut: 'Эспрессо', grinder: 'Помол', water: 'Вода', time: 'Время', temperature: 'Температура',
   less: (label) => `Меньше: ${label}`, more: (label) => `Больше: ${label}`,
 
   drinks: { label: 'Напиток', espresso: 'Эспрессо', freddo: 'Фреддо', greek: 'Греческий' },

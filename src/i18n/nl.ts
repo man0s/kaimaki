@@ -10,7 +10,7 @@ export const nl: Messages = {
   close: 'Sluiten', cancel: 'Annuleren', next: 'Volgende', done: 'Klaar',
   roast: { light: 'Licht', medium: 'Medium', dark: 'Donker' },
   roasted: { light: 'Lichte branding', medium: 'Medium branding', dark: 'Donkere branding' },
-  coffeeIn: 'Koffie', inCup: 'In het kopje', grinder: 'Molen', water: 'Water', time: 'Tijd', temperature: 'Temperatuur',
+  coffeeIn: 'Koffie', inCup: 'In het kopje', espressoOut: 'Espresso', grinder: 'Molen', water: 'Water', time: 'Tijd', temperature: 'Temperatuur',
   less: (label) => `Minder: ${label}`, more: (label) => `Meer: ${label}`,
 
   drinks: { label: 'Drankje', espresso: 'Espresso', freddo: 'Freddo', greek: 'Grieks' },

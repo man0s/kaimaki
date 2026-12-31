@@ -8,7 +8,7 @@ export const ko: Messages = {
   close: '닫기', cancel: '취소', next: '다음', done: '완료',
   roast: { light: '라이트', medium: '미디엄', dark: '다크' },
   roasted: { light: '라이트 로스트', medium: '미디엄 로스트', dark: '다크 로스트' },
-  coffeeIn: '원두량', inCup: '추출량', grinder: '그라인더', water: '물', time: '시간', temperature: '온도',
+  coffeeIn: '원두량', inCup: '추출량', espressoOut: '에스프레소', grinder: '그라인더', water: '물', time: '시간', temperature: '온도',
   less: (label) => `줄이기: ${label}`, more: (label) => `늘리기: ${label}`,
 
   drinks: { label: '음료', espresso: '에스프레소', freddo: '프레도', greek: '그릭 커피' },

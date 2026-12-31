@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onDestroy } from 'svelte';
   import { GRIND_STEPS, predictTime } from '../core/grinder';
-  import { daysOffRoast, freshness, ROASTS, scale } from '../core/roast';
+  import { daysOffRoast, freshness, ROASTS, round, scale } from '../core/roast';
   import type { Recipe } from '../core/types';
   import { Slosh, type Camera } from '../gl/bar';
   import { pourScene } from '../gl/pour';
@@ -41,7 +41,9 @@
     next
       ? [
           [t.coffeeIn, `${next.dose} g`],
-          [t.inCup, `${next.yield} g`],
+          [t.espressoOut, `${next.yield} g`],
+          // Four fit on a small phone. The ratio is also in the open recipe.
+          ...(app.settings.hasTemp ? [] : [[t.guide.ratio, `1 : ${round(next.yield / next.dose, 0.1)}`] as [string, string]]),
           [t.grinder, next.grind === null ? t.brew.add : `${next.grind}`],
           ...(app.settings.hasTemp ? [[t.water, `${next.temp ?? profile.temp[1]}°`] as [string, string]] : []),
         ]
@@ -106,7 +108,7 @@
     {#if timer.running}
       <Running {timer} note={t.brew.usually(profile.time[0] + app.pre, profile.time[1] + app.pre)} stop={t.brew.stop} at={t.brew.at(next.yield)} onstop={stop} />
     {:else}
-      <Counter bind:open {values}>
+      <Counter bind:open {values} flow>
         <Stepper row label={t.coffeeIn} value={next.dose} step={0.5} min={5} max={30} unit="g" onchange={(dose) => app.setNext(bean, keepRatio ? scale(next, dose) : { ...next, dose })} />
         <Stepper row label={t.inCup} value={next.yield} step={1} min={5} max={120} unit="g" onchange={(v) => set({ yield: v })} />
         {#if many}
