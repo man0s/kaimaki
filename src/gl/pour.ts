@@ -65,5 +65,5 @@ export function pourScene({ timer, slosh, time, pre = () => 0, camera: goal, swa
     camera ??= { ...to };
     for (const key of ['zoom', 'lift', 'shift', 'view'] as const) camera[key] = near(camera[key], to[key], on ? 2.8 : 6);
     return { ...camera, tilt: slosh.step(dt), level, slide, mark: cuts.length ? -2 : FULL, heat: cuts.length && !on ? 0 : 0.75, clear: 0, pour, wet, machine, blond, ...bar() };
-  }, 0.85);
+  }, 0.75);
 }

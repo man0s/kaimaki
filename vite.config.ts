@@ -1,10 +1,23 @@
 import { svelte } from '@sveltejs/vite-plugin-svelte';
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
+import { readFileSync } from 'node:fs';
+
+/** Ships the shaders without their comments and indentation. */
+const slimShaders: Plugin = {
+  name: 'slim-shaders', apply: 'build', enforce: 'pre',
+  load(id) {
+    const [file, query] = id.split('?');
+    if (query !== 'raw' || !/\.(frag|glsl)$/.test(file!)) return;
+    const text = readFileSync(file!, 'utf8').replace(/\/\/.*$/gm, '').replace(/^\s+|[ \t]+$/gm, '').replace(/\n{2,}/g, '\n');
+    return `export default ${JSON.stringify(text)}`;
+  },
+};
 
 export default defineConfig({
   base: '/kaimaki/',
   plugins: [
+    slimShaders,
     svelte(),
     VitePWA({
       // "prompt", not "autoUpdate": a new version must never reload the page mid-shot.

@@ -21,10 +21,12 @@ float inner(vec3 p) {
 }
 // Where a ray goes in and comes out again. x > y means it misses.
 vec2 crossOuter(vec3 o, vec3 d) {
-  float a = o.y > FLOOR + 0.1 ? 3.0 : 0.0, b = FAR; bool hit = false;
-  for (int i = 0; i < 72; i++) { float s = outer(o + d * a); if (s < 0.0008) { hit = true; break; } a += s; if (a > FAR) break; }
+  vec2 near = can(o, d, 0.55, LOW - 0.01, TOP + 0.01);
+  if (near.x > near.y) return vec2(1, 0);
+  float a = near.x, b = near.y; bool hit = false;
+  for (int i = 0; i < 40; i++) { float s = outer(o + d * a); if (s < 0.0008) { hit = true; break; } a += s; if (a > b) break; }
   if (!hit) return vec2(1, 0);
-  for (int i = 0; i < 72; i++) { float s = outer(o + d * b); if (s < 0.0008) break; b -= s; if (b < a) break; }
+  for (int i = 0; i < 40; i++) { float s = outer(o + d * b); if (s < 0.0008) break; b -= s; if (b < a) break; }
   return vec2(a, b);
 }
 vec2 crossInner(vec3 o, vec3 d, vec2 within) {
@@ -38,12 +40,14 @@ vec3 outNormal(vec3 p) { vec2 e = vec2(0.002, -0.002); return normalize(e.xyy * 
 vec3 inNormal(vec3 p) { vec2 e = vec2(0.002, -0.002); return normalize(e.xyy * inner(p + e.xyy) + e.yyx * inner(p + e.yyx) + e.yxy * inner(p + e.yxy) + e.xxx * inner(p + e.xxx)); }
 
 float cubes(vec3 p) {
-  float d = 9.0;
-  for (int i = 0; i < 9; i++) {
-    float k = float(i);
+  float d = ice < 1.0 ? 9.0 : 0.16; // never step past a cube that was left out
+  // Once they have landed, only the cubes around this height matter.
+  float first = ice < 1.0 ? 0.0 : clamp(floor((p.y - BASE - 0.17) / 0.158) - 1.0, 0.0, 4.0), last = ice < 1.0 ? 9.0 : first + 5.0;
+  for (float k = first; k < last; k++) {
     if (k >= cubesIn) break;
     float y = BASE + 0.17 + k * 0.158, a = k * 2.4 + 0.7;
     vec3 c = vec3(cos(a), 0, sin(a)) * clamp(innerR(y) - 0.235, 0.02, 0.22) + vec3(0, y, 0);
+    c.y = mix(c.y, min(c.y, level() - 0.11), smoothstep(0.5, 0.75, fill) * ice); // it floats, with only a corner out
     c.y += (1.0 - ice) * (2.6 + k * 0.5);
     // The frother throws them around.
     c.xz += shake * 0.05 * vec2(sin(time * 17.0 + k * 2.0), cos(time * 15.0 + k * 3.0));
@@ -77,9 +81,19 @@ vec3 iceColor(vec3 p, vec3 d, vec3 behind) {
   vec3 n = cubeNormal(p);
   float f = 0.06 + 0.94 * pow(1.0 - abs(dot(d, n)), 4.0);
   float frost = fbm(p.xy * 9.0 + p.z * 7.0);
-  vec3 c = mix(behind * vec3(0.86, 0.94, 0.97), room(refract(d, n, 0.76)) * 0.7 + glow * 0.12 + 0.05 + 0.45 * day, 0.45);
-  c += (0.10 + 0.12 * day) * smoothstep(0.45, 0.8, frost);
-  return c + room(reflect(d, n)) * f * 0.7;
+  // Follow the light through the cube: the far faces and edges are what makes it look like ice.
+  vec3 r = refract(d, n, 0.76);
+  float t = 0.03;
+  for (int i = 0; i < 6; i++) t += max(-cubes(p + r * t), 0.004);
+  vec3 m = cubeNormal(p + r * t);
+  float turned = 1.0 - abs(dot(r, m)), edge = smoothstep(0.45, 1.0, turned);
+  vec3 through = behind * mix(vec3(0.95, 0.985, 1.0), vec3(0.62, 0.70, 0.74), edge);
+  vec3 c = mix(through, min(room(refract(r, -m, 1.31) + r * 0.001), vec3(1.2)) * 0.6 + glow * 0.10 + 0.40 * day, 0.24 + 0.16 * edge);
+  // Trapped air: cloudy in the middle, clear at the outside
+  float core = smoothstep(0.05, 0.22, t) * smoothstep(0.38, 0.75, frost);
+  c = mix(c, vec3(0.80, 0.86, 0.88) * mix(0.55, 1.0, day), 0.30 * core);
+  c += pow(max(dot(reflect(d, n), normalize(vec3(-0.55, 0.62, -0.56))), 0.0), 40.0) * 0.25;
+  return c + min(room(reflect(d, n)), vec3(1.6)) * f * 0.65;
 }
 
 float surface(vec3 p) {
@@ -176,9 +190,15 @@ float tools(vec3 p) {
   }
   return d;
 }
+// Standing still, everything is close to the middle.
+bool elsewhere(vec3 o, vec3 d) {
+  if (tip > 0.0 || (stand > 0.02 && stand < 0.999)) return false;
+  vec2 k = can(o, d, 0.78, -1.0, 9.0);
+  return k.x > k.y;
+}
 // Opaque tools. behind: only what is on the far side of this distance is hidden by it.
 vec4 tool(vec3 o, vec3 d, float t) {
-  if (whisk < 0.02 && stand < 0.02 && tip < 0.02 && straw < 0.02) return vec4(0, 0, 0, -1);
+  if (whisk < 0.02 && stand < 0.02 && tip < 0.02 && straw < 0.02 || elsewhere(o, d)) return vec4(0, 0, 0, -1);
   for (int i = 0; i < 100; i++) {
     float s = tools(o + d * t);
     if (s < 0.0012) {
@@ -225,7 +245,7 @@ vec4 tool(vec3 o, vec3 d, float t) {
 float wallOf(vec3 p) { return cupBody(inCup(aside(p))) * size(); }
 vec3 wallNormal(vec3 p) { vec2 e = vec2(0.002, -0.002); return normalize(e.xyy * wallOf(p + e.xyy) + e.yyx * wallOf(p + e.yyx) + e.yxy * wallOf(p + e.yxy) + e.xxx * wallOf(p + e.xxx)); }
 vec3 vessel(vec3 c, vec3 o, vec3 d, float at) {
-  if (stand + tip < 0.02) return c;
+  if (stand + tip < 0.02 || elsewhere(o, d)) return c;
   float a = 2.2, b = FAR;
   bool hit = false;
   for (int i = 0; i < 64; i++) { float s = wallOf(o + d * a); if (s < 0.001) { hit = true; break; } a += s; if (a > FAR) break; }
@@ -333,12 +353,14 @@ vec4 cup(vec3 o, vec3 d, vec3 back, vec4 solid) {
   return vec4(c, 1);
 }
 vec3 rim(vec3 c, vec3 o, vec3 d) {
-  float t = 0.0, s, near = 9.0, tn = 0.0, R = 0.5 * (outerR(TOP) + innerR(TOP)), thick = 0.5 * (outerR(TOP) - innerR(TOP)) + 0.002;
-  for (int i = 0; i < 48; i++) {
+  vec2 around = can(o, d, 0.56, TOP - 0.04, TOP + 0.04);
+  if (around.x > around.y) return c;
+  float t = around.x, s, near = 9.0, tn = t, R = 0.5 * (outerR(TOP) + innerR(TOP)), thick = 0.5 * (outerR(TOP) - innerR(TOP)) + 0.002;
+  for (int i = 0; i < 32; i++) {
     vec3 p = o + d * t - vec3(0, TOP, 0);
     s = length(vec2(length(p.xz) - R, p.y)) - thick;
     if (s < near) { near = s; tn = t; }
-    if (s < 0.0006 || t > FAR) break;
+    if (s < 0.0006 || t > around.y) break;
     t += s;
   }
   float px = 0.0045;
@@ -346,13 +368,20 @@ vec3 rim(vec3 c, vec3 o, vec3 d) {
   vec3 p = o + d * tn - vec3(0, TOP, 0);
   vec3 n = normalize(p - vec3(normalize(p.xz) * R, 0).xzy);
   float f = 0.10 + 0.9 * pow(1.0 - abs(dot(n, d)), 3.0);
-  return mix(c, mix(c * 0.8, room(refract(d, n, 0.66)), 0.35) + room(reflect(d, n)) * f + glow * 0.10, smoothstep(px, 0.0, near));
+  return mix(c, mix(c * 0.8, room(refract(d, n, 0.66)), 0.35) + room(reflect(d, n)) * f + glow * 0.10, smoothstep(px, 0.001, near));
 }
 vec3 table(vec3 p) {
   float r = length(p.xz);
   vec3 c = mix(deep * 0.30 + glow * 0.20 * exp(-r * r * 0.7), deep * 0.92, day);
   c *= mix(0.9 + 0.2 * noise(p.xz * vec2(3.0, 60.0)), 1.0, day);
-  return c * (1.0 - mix(0.80, 0.40, day) * smoothstep(0.85, 0.35, r));
+  c *= 1.0 - mix(0.80, 0.42, day) * smoothstep(0.80, 0.33, r);
+  // The window stands on the left: a long soft shadow to the right, with light that came through the coffee in it
+  vec2 q = p.xz - vec2(0.42, 0.10);
+  float shadow = exp(-dot(q * vec2(1.5, 3.6), q * vec2(1.5, 3.6)));
+  c *= 1.0 - mix(0.45, 0.20, day) * shadow;
+  float drink = smoothstep(0.1, 0.5, fill) * (1.0 - max(stand, tip));
+  q = p.xz - vec2(0.60, 0.12);
+  return amber(c, drink * exp(-dot(q * vec2(2.0, 5.5), q * vec2(2.0, 5.5))) * smoothstep(0.30, 0.42, r));
 }
 
 void main() {
@@ -364,7 +393,7 @@ void main() {
   float t = (FLOOR - o.y) / d.y;
   if (d.y < 0.0) {
     vec3 p = o + d * t, k = table(p);
-    vec3 m = reflect(d, vec3(0, 1, 0)), from = p + vec3(0, 0.002, 0);
+    vec3 m = mirror(d, 0.035), from = p + vec3(0, 0.002, 0);
     vec4 image = stand > 0.5 ? vec4(k, 0) : cup(from + away, m, k, vec4(-1));
     if (stand > 0.5) { vec4 pot = tool(from, m, 0.02); if (pot.w > 0.0) image = vec4(pot.rgb, 1); }
     k = mix(k, image.rgb, image.a * 0.30 * exp(-1.1 * max(0.0, length(p.xz) - 0.4)));

@@ -73,7 +73,7 @@
     const pouring = now === 'pour';
     zoom = near(zoom, wide ? (pouring ? 0.62 : 0.72) : height < 700 ? (pouring ? 0.36 : 0.43) : pouring ? 0.52 : 0.68, 4);
     return { zoom, lift: wide ? 0 : height < 700 ? 0.38 : 0.32, shift: wide ? -0.42 : 0, view: 0.6, close, rise, fire, sand: sand ? 1 : 0, heat, serve, stir, tip, spin: 0, ...bar() };
-  }, 0.8);
+  }, 0.75);
 </script>
 
 <h1 class="hidden">{t.drinks.greek}</h1>

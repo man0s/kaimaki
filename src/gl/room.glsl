@@ -1,6 +1,6 @@
 // The room every drink stands in: light, camera, glass, metal and steam. Goes in front of a scene.
 uniform vec2 res;
-uniform float time, spin, day; // day: 1 for a bright room
+uniform float time, spin, seed, day; // seed: another number every frame. day: 1 for a bright room
 uniform float zoom, lift, shift, view; // view: camera angle above the table
 uniform vec3 deep, glow, accent;
 
@@ -17,7 +17,24 @@ float fbm(vec2 p) {
   for (int i = 0; i < 5; i++) { v += a * noise(p); p = mat2(1.6, 1.2, -1.2, 1.6) * p; a *= 0.5; }
   return v;
 }
+// Where a ray crosses an upright can around the middle. x > y means it misses. Nothing outside needs a closer look.
+vec2 can(vec3 o, vec3 d, float r, float low, float high) {
+  float a = dot(d.xz, d.xz), b = dot(o.xz, d.xz), h = b * b - a * (dot(o.xz, o.xz) - r * r);
+  if (h < 0.0) return vec2(1, 0);
+  h = sqrt(h);
+  vec2 y = (vec2(low, high) - o.y) / d.y;
+  return vec2(max(max((-b - h) / a, min(y.x, y.y)), 0.0), min((-b + h) / a, max(y.x, y.y)));
+}
+bool ball(vec3 o, vec3 d, vec3 at, float r) { vec3 q = at - o; float t = dot(q, d); return dot(q, q) - t * t < r * r; }
+// A polished table is never a perfect mirror: the further from it, the softer the picture.
+vec3 mirror(vec3 d, float rough) {
+  float a = 6.2831853 * hash(gl_FragCoord.xy + seed * 5.7), r = rough * sqrt(hash(gl_FragCoord.yx + seed * 3.1 + 17.0));
+  return reflect(d, normalize(vec3(r * cos(a), 1.0, r * sin(a))));
+}
 float smax(float a, float b, float k) { float h = max(k - abs(a - b), 0.0) / k; return max(a, b) + h * h * k * 0.25; }
+
+// Light that came through coffee and falls on the table
+vec3 amber(vec3 c, float k) { return mix(c + vec3(0.62, 0.22, 0.05) * 0.40 * k, mix(c, vec3(1.0, 0.80, 0.55), 0.62 * k), day); }
 
 // The room: one tall window, a warm lamp and a dim ceiling.
 vec3 room(vec3 d) {
@@ -80,6 +97,7 @@ void camera(float lens, out vec2 s, out vec3 o, out vec3 d) {
 }
 vec3 steam(vec2 s) {
   vec2 v = vec2(s.x, s.y - 0.36);
+  if (abs(v.x) > 0.85 || v.y < 0.0 || v.y > 1.15) return vec3(0);
   float bend = 0.16 * sin(v.y * 3.2 - time * 0.7);
   float wisp = fbm(vec2((v.x + bend) * 4.2, v.y * 1.6 - time * 0.42)) * fbm(vec2((v.x - bend) * 7.0 + 9.0, v.y * 2.3 - time * 0.6));
   float k = smoothstep(0.16, 0.46, wisp) * exp(-v.x * v.x * 7.0) * smoothstep(0.0, 0.35, v.y) * smoothstep(1.15, 0.4, v.y);

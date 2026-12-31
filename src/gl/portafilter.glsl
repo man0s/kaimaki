@@ -25,12 +25,12 @@ vec2 strand(int i) {
 float hang(vec2 p) {
   float l = length(p);
   float edge = FIELD + 0.016 * (noise(p * 7.0) - 0.5);
-  if (l > edge + 0.01) return 0.0;
+  if (l > edge + 0.014) return 0.0;
   vec4 h = hole(p);
   // The edge of a puck usually lets go first, and never all at once.
   float start = 0.5 * noise(h.zw * 0.17) + 0.2 * hash(h.zw) + 0.3 * smoothstep(0.45, 0.1, l);
   float bead = smoothstep(start * 0.55, start * 0.55 + 0.16, wet) * sqrt(max(0.0, 1.0 - dot(h.xy, h.xy) * 5.0)) * 0.020;
-  float film = smoothstep(0.35, 0.75, wet) * smoothstep(edge, edge - 0.05, l);
+  float film = smoothstep(0.35, 0.75, wet) * smoothstep(edge + 0.014, edge - 0.016, l);
   float ripples = 0.005 * noise(p * 16.0 + normalize(p + 0.001) * time * 0.5);
   float body = film * (0.014 + ripples);
   float g = gather(), tails = smoothstep(0.40, 0.75, wet);
@@ -39,7 +39,7 @@ float hang(vec2 p) {
     float drop = (0.055 + 0.035 * g) * exp(-q * q * 26.0) + (0.10 + 0.06 * g) * exp(-q * 19.0);
     body = max(body, film * 0.014 + tails * drop);
   }
-  return max(bead * (1.0 - film), body) * smoothstep(edge + 0.01, edge - 0.03, l);
+  return max(bead * (1.0 - film), body) * smoothstep(edge + 0.014, edge - 0.010, l);
 }
 float ringOf(vec3 p) {
   float l = length(p.xz);
@@ -56,7 +56,7 @@ float basket(vec3 p) {
   float d = smax((l - 0.535 - 0.05 * y) * 0.99, -y, 0.13);
   return max(d, y - 0.6);
 }
-float drip(vec3 p) { return max(max(BASKET + 0.003 - hang(p.xz) - p.y, p.y - BASKET - 0.02), length(p.xz) - FIELD - 0.012) * 0.40; }
+float drip(vec3 p) { return max(max(BASKET + 0.003 - hang(p.xz) - p.y, p.y - BASKET - 0.02), length(p.xz) - FIELD - 0.022) * 0.40; }
 // x: distance, y: how far along the handle
 vec2 handle(vec3 p) {
   vec3 a = p - vec3(0.62, 1.93, -0.10), b = vec3(1.75, -0.05, -0.60);
@@ -73,6 +73,8 @@ vec3 portafilter(vec3 c, vec3 o, vec3 d) {
   o.y -= 2.0 * (1.0 - machine);
   // Skip everything below the lowest drop.
   if (max((o + d * 2.6).y, (o + d * 7.0).y) < TIP - 0.1) return c;
+  vec2 around = can(o, d, 0.86, TIP - 0.25, 2.35);
+  if (around.x > around.y && !ball(o, d, vec3(1.5, 1.90, -0.42), 1.15)) return c;
   float t = 2.6, s = 1.0, near = 9.0, tn = t;
   for (int i = 0; i < 100; i++) {
     s = machinery(o + d * t);
@@ -123,7 +125,7 @@ vec3 portafilter(vec3 c, vec3 o, vec3 d) {
     if (p.y < 1.80 && l > 0.50) k *= mix(0.30, 1.0, smoothstep(0.0, 0.055, abs(l - 0.575)));
     k += flowColor(blond) * 0.22 * smoothstep(0.55, 1.0, wet) * under;
   }
-  return mix(c, k, smoothstep(px, 0.0, near));
+  return mix(c, k, smoothstep(px, 0.001, near));
 }
 
 // One thread of espresso around the vertical line through `at`. p: where the ray passes that line. fall: how far it has dropped, ground: where it lands

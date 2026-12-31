@@ -161,17 +161,19 @@ vec3 kaimaki(vec2 p, float R, float covered) {
   return mix(dark, foam, smoothstep(open - 0.16, open + 0.05, r / R) * step(0.001, covered));
 }
 
-// Dents of a hammer: every cell is a shallow bowl
+// Dents of a hammer: shallow bowls that run into each other
 vec3 hammered(vec3 a, vec3 n) {
   vec2 g = vec2(atan(a.x, a.z) * 5.7, a.y * 9.5), id = floor(g), f = g - id, to = vec2(0);
-  float near = 9.0;
+  float sum = 0.0;
   for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) {
     vec2 c = vec2(x, y);
     vec2 v = c + 0.5 + 0.5 * (vec2(hash(mod(id + c, vec2(36.0, 99.0)) + 1.3), hash(mod(id + c, vec2(36.0, 99.0)) + 7.1)) - 0.5) - f;
-    float k = dot(v, v);
-    if (k < near) { near = k; to = v; }
+    float k = exp(-9.0 * dot(v, v));
+    sum += k;
+    to += k * v;
   }
-  return normalize(n + 0.17 * (normalize(vec3(a.z, 0, -a.x)) * to.x + vec3(0, 1, 0) * to.y));
+  to /= sum;
+  return normalize(n + 0.24 * (normalize(vec3(a.z, 0, -a.x)) * to.x + vec3(0, 1, 0) * to.y));
 }
 vec3 metal(vec3 d, vec3 n, vec3 tone, vec3 key, float rough) {
   vec3 m = reflect(d, n);
@@ -250,10 +252,12 @@ vec3 shade(vec3 p, vec3 d, vec3 n, float id) {
 // Gas flames: small blue tongues licking the bottom of the pot
 vec3 flames(vec3 o, vec3 d, float limit) {
   if (fire < 0.01 || serve + tip > 0.02) return vec3(0);
+  vec2 around = can(o, d, 0.66, -0.76, BASE + 0.03);
+  if (around.x > around.y) return vec3(0);
   vec3 sum = vec3(0);
   float a = (-0.75 - o.y) / d.y, b = (BASE + 0.02 - o.y) / d.y, from = min(a, b), to = min(max(a, b), limit);
   for (int i = 0; i < 26; i++) {
-    float t = mix(from, max(a, b), (float(i) + hash(gl_FragCoord.xy + float(i))) / 26.0);
+    float t = mix(from, max(a, b), (float(i) + hash(gl_FragCoord.xy + float(i) + seed * 7.3)) / 26.0);
     if (t > to) break;
     vec3 p = o + d * t;
     float h = (p.y + 0.75) / 0.29, turn = atan(p.x, p.z) * 14.0 / 6.2831853;
@@ -292,7 +296,14 @@ void main() {
     c = mix(table(p), c, smoothstep(0.6, 5.0, p.z));
   }
   float t = 2.4, near = 9.0, tn = t;
-  for (int i = 0; i < 120; i++) {
+  // Standing still, all of it is inside a can, apart from the handle.
+  bool look = tip > 0.0 || (serve > 0.0 && serve < 0.999) || ball(o, d, vec3(1.45, 0.73, -0.30), 0.85);
+  if (!look) {
+    vec2 around = can(o, d, 1.20, FLOOR - 0.03, stir > 0.0 ? 4.0 : 0.85);
+    look = around.x < around.y;
+    t = tn = max(t, around.x - 0.02);
+  }
+  if (look) for (int i = 0; i < 120; i++) {
     float k = scene(o + d * t).x;
     if (k < near) { near = k; tn = t; }
     if (k < 0.0008 || t > 7.5) break;
@@ -300,10 +311,12 @@ void main() {
   }
   float px = 0.004, hit = FAR * 2.0;
   if (near < px && tn < floorAt) {
+    // Land exactly on the surface, or the steps of the search show up as rings.
+    for (int i = 0; i < 3; i++) tn += scene(o + d * tn).x;
     vec3 p = o + d * tn;
     vec2 e = vec2(0.002, -0.002);
     vec3 n = normalize(e.xyy * scene(p + e.xyy).x + e.yyx * scene(p + e.yyx).x + e.yxy * scene(p + e.yxy).x + e.xxx * scene(p + e.xxx).x);
-    c = mix(c, shade(p, d, n, scene(p).y), smoothstep(px, 0.0, near));
+    c = mix(c, shade(p, d, n, scene(p).y), smoothstep(px, 0.001, near));
     hit = tn;
   }
   c += flames(o, d, min(hit, floorAt));

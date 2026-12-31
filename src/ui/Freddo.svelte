@@ -147,7 +147,7 @@
     camera ??= to;
     camera = { zoom: near(camera.zoom, to.zoom, 4), lift: near(camera.lift, to.lift, 4) };
     return { ...camera, shift: wide ? -0.42 : 0, view, tilt: slosh.step(dt), stand, tip, straw, machine, wet, pour, blond, fill, foam, milk, ice, cubesIn, shake, whisk, flow, spin: 0, ...bar() };
-  }, 0.85);
+  }, 0.75);
 </script>
 
 <h1 class="hidden">Freddo</h1>

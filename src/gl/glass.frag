@@ -22,10 +22,12 @@ vec3 innerNormal(vec3 p) { return normalize((p - vec3(0, MID, 0)) / (BOWL * BOWL
 
 // Where a ray goes in and comes out again. x > y means it misses.
 vec2 crossOuter(vec3 o, vec3 d) {
-  float a = 0.0, b = FAR; bool hit = false;
-  for (int i = 0; i < 56; i++) { float s = outer(o + d * a); if (s < 0.0008) { hit = true; break; } a += s; if (a > FAR) break; }
+  vec2 near = can(o, d, 0.86, -0.83, RIM + 0.01);
+  if (near.x > near.y) return vec2(1, 0);
+  float a = near.x, b = near.y; bool hit = false;
+  for (int i = 0; i < 40; i++) { float s = outer(o + d * a); if (s < 0.0008) { hit = true; break; } a += s; if (a > b) break; }
   if (!hit) return vec2(1, 0);
-  for (int i = 0; i < 56; i++) { float s = outer(o + d * b); if (s < 0.0008) break; b -= s; if (b < a) break; }
+  for (int i = 0; i < 40; i++) { float s = outer(o + d * b); if (s < 0.0008) break; b -= s; if (b < a) break; }
   return vec2(a, b);
 }
 vec2 crossInner(vec3 o, vec3 d) {
@@ -69,8 +71,7 @@ vec3 table(vec3 p, vec3 d) {
   // Light that came through the coffee
   vec2 q = p.xz - vec2(0.75, 0.12);
   float fill = smoothstep(-0.5, 0.3, level) * (1.0 - clear);
-  c += vec3(0.62, 0.22, 0.05) * 0.40 * fill * exp(-dot(q * vec2(1.4, 3.4), q * vec2(1.4, 3.4)) * 2.6);
-  return c;
+  return amber(c, fill * exp(-dot(q * vec2(1.4, 3.4), q * vec2(1.4, 3.4)) * 2.6));
 }
 
 // One stream from the middle of the basket: almost black at first, then hazel, then pale once the good part is over.
@@ -156,12 +157,14 @@ vec4 cup(vec3 o, vec3 d, vec3 back) {
 }
 // The two walls meet in a rounded rim.
 vec3 rim(vec3 c, vec3 o, vec3 d) {
-  float t = 0.0, s = 1.0, near = 9.0, tn = 0.0;
-  for (int i = 0; i < 48; i++) {
+  vec2 around = can(o, d, 0.70, RIM - 0.03, RIM + 0.03);
+  if (around.x > around.y) return c;
+  float t = around.x, s = 1.0, near = 9.0, tn = t;
+  for (int i = 0; i < 32; i++) {
     vec3 p = o + d * t - vec3(0, RIM, 0);
     s = length(vec2(length(p.xz) - 0.668, p.y)) - 0.0165;
     if (s < near) { near = s; tn = t; }
-    if (s < 0.0006 || t > FAR) break;
+    if (s < 0.0006 || t > around.y) break;
     t += s;
   }
   float px = 0.0045;
@@ -170,7 +173,7 @@ vec3 rim(vec3 c, vec3 o, vec3 d) {
   vec3 n = normalize(p - vec3(normalize(p.xz) * 0.668, 0).xzy);
   float f = 0.10 + 0.9 * pow(1.0 - abs(dot(n, d)), 3.0);
   vec3 k = mix(c * 0.8, room(refract(d, n, 0.66)), 0.35) + room(reflect(d, n)) * f + glow * 0.10;
-  return mix(c, k, smoothstep(px, 0.0, near));
+  return mix(c, k, smoothstep(px, 0.001, near));
 }
 
 void main() {
@@ -185,7 +188,7 @@ void main() {
     vec3 p = o + d * t;
     float far = smoothstep(0.6, 5.0, p.z);
     vec3 k = table(p - g, d);
-    vec3 m = reflect(d, vec3(0, 1, 0));
+    vec3 m = mirror(d, 0.035);
     vec4 image = cup(p - g + vec3(0, 0.002, 0), m, k);
     k = mix(k, image.rgb, image.a * 0.34 * exp(-1.1 * max(0.0, length(p - g - vec3(0, FLOOR, 0)) - 0.4)));
     c = mix(k, c, far);
