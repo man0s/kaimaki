@@ -12,15 +12,15 @@ Life is bitter enough. Your coffee doesn't have to be.
 
 <br>
 
-<img src="public/screens/espresso.png" width="24%" alt="An espresso running from a bottomless portafilter into a double-walled glass">
-<img src="public/screens/advice.png" width="24%" alt="Advice after a sour shot: let it run longer">
-<img src="public/screens/freddo.png" width="24%" alt="A freddo cappuccino with ice">
-<img src="public/screens/greek.png" width="24%" alt="Greek coffee rising in a copper briki">
+<img src="docs/screens/pour-light.png" width="24%" alt="An espresso running from a bottomless portafilter into a double-walled glass">
+<img src="docs/screens/advice-light.png" width="24%" alt="Advice after a sour shot: let it run longer">
+<img src="docs/screens/cappuccino-light.png" width="24%" alt="A freddo cappuccino with ice">
+<img src="docs/screens/rising-light.png" width="24%" alt="Greek coffee rising in a copper briki">
 
-<img src="docs/screens/espresso-light.png" width="24%" alt="Light theme: a double espresso and its recipe">
-<img src="docs/screens/freddo-light.png" width="24%" alt="Light theme: a freddo espresso with its ratio">
-<img src="docs/screens/greek-light.png" width="24%" alt="Light theme: Greek coffee on the stove">
-<img src="docs/screens/guide-light.png" width="24%" alt="Light theme: a cup of coffee you can stir">
+<img src="docs/screens/espresso-light.png" width="24%" alt="A double espresso and its recipe">
+<img src="docs/screens/freddo-light.png" width="24%" alt="A freddo espresso with its ratio">
+<img src="docs/screens/greek-light.png" width="24%" alt="Greek coffee on the stove">
+<img src="docs/screens/guide-light.png" width="24%" alt="A cup of coffee you can stir">
 
 </div>
 
@@ -46,7 +46,7 @@ The name is the foam on a Greek coffee. A good one means it was made with care.
 | 📤 **Share a recipe** | A link or QR code that holds the whole recipe, with no server behind it. |
 | 🥃 **Three-cup test** | One shot in three cups, with a chime for each swap. Taste for yourself what comes first and what comes last. |
 | 🍋 **Sour or bitter?** | A ten-minute exercise with lemon, cocoa and tea, then a blind tasting. |
-| 🧊 **Freddo and frappé** | Step by step, with timers for the frother. The double for a freddo goes into your journal. |
+| 🧊 **Freddo and frappé** | Step by step, with timers for the frother. Taste it, now or later, and get advice for the next freddo without touching your espresso recipe. |
 | 🔥 **Greek coffee** | On the stove or in hot sand, for one to four cups, from sketos to glykos. It remembers when the foam rises on *your* stove and warns you before it does. |
 | 📖 **A guide to play with** | Stir a cup, clump a puck, turn a bean, stop a shot too late. |
 | 🌍 **Twenty languages** | English, Greek, German, Spanish, French, Italian, Dutch, Portuguese, Swedish, Polish, Romanian, Turkish, Ukrainian, Russian, Arabic, Indonesian, Vietnamese, Chinese, Japanese and Korean. Light and dark. Works offline. |

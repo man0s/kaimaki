@@ -1,6 +1,7 @@
 <script lang="ts">
-  import { FRAPPE_COFFEE, FREDDO_KINDS, FREDDO_MILK, FREDDO_RATIO, FREDDO_TIME, freddoSteps, freddoYield, COLD_SUGAR, SWEETNESS, timeFor, type FreddoKind, type FreddoStep, type Sweetness } from '../core/drinks';
-  import { ROASTS, round } from '../core/roast';
+  import { FRAPPE_COFFEE, FREDDO_KINDS, FREDDO_MILK, FREDDO_RATIO, FREDDO_TIME, freddoSteps, freddoTarget, freddoYield, COLD_SUGAR, SOAK, SWEETNESS, type FreddoKind, type FreddoStep, type Sweetness } from '../core/drinks';
+  import { round } from '../core/roast';
+  import type { Recipe, Shot } from '../core/types';
   import { bar, Slosh } from '../gl/bar';
   import shader from '../gl/freddo.frag?raw';
   import { paint } from '../gl/gl';
@@ -10,9 +11,13 @@
   import { i18n } from '../lib/i18n.svelte';
   import { app } from '../lib/store.svelte';
   import { Timer } from '../lib/timer.svelte';
+  import BeanForm from './BeanForm.svelte';
   import Counter from './Counter.svelte';
   import Guided, { type Step } from './Guided.svelte';
+  import LastShot from './LastShot.svelte';
   import Recommended from './Recommended.svelte';
+  import Review from './Review.svelte';
+  import Sheet from './Sheet.svelte';
   import Stage from './Stage.svelte';
   import Stepper from './Stepper.svelte';
 
@@ -24,12 +29,9 @@
   let index = $state(-1);
   let open = $state(false);
 
-  const SOAK = 5; // seconds before the first drops fall
-  // Your grind, but more in the cup, which also takes longer.
-  const espresso = $derived(app.bean?.next ?? { dose: app.dose, yield: app.dose * 2, grind: null, temp: null });
-  const recipe = $derived({ ...espresso, dose: app.freddoDose, yield: app.freddo });
+  const recipe = $derived(app.freddoRecipe);
   const milkMl = $derived(app.settings.milk ?? FREDDO_MILK);
-  const usual = $derived(ROASTS[app.bean?.roast ?? 'medium'].time.map((s) => timeFor(s, espresso.yield, recipe.yield, SOAK) + app.pre) as [number, number]);
+  const usual = $derived(freddoTarget(app.bean?.roast ?? 'medium', recipe.dose, recipe.yield).time.map((s) => s + app.pre) as [number, number]);
   const ids = $derived(freddoSteps(kind, sweetness));
   const now = $derived<FreddoStep | null>(index < 0 ? null : ids[index]!);
   const frappe = $derived(kind === 'frappe');
@@ -45,7 +47,7 @@
       const [title, text] = t.freddo.steps[id];
       return {
         title: id === 'enjoy' ? `Freddo ${kind}` : id === 'sugar' ? `${title}: ${t.spoons(sugar)}` : title,
-        text: id === 'pull' ? `${t.beans.shot(recipe.dose, recipe.yield, Math.round((usual[0] + usual[1]) / 2))}. ${text}` : id === 'mix' ? `${t.spoons(FRAPPE_COFFEE).replace(/\.$/, '')}${sugar ? ` + ${t.spoons(sugar).replace(/\.$/, '')} (${t.sugar.label.toLowerCase()})` : ''}. ${text}` : text.replace('{milk}', String(milkMl)),
+        text: id === 'pull' ? `${t.beans.shot(recipe.dose, recipe.yield, Math.round((usual[0] + usual[1]) / 2))}${recipe.grind === null ? '' : t.beans.atGrind(recipe.grind)}. ${text}` : id === 'mix' ? `${t.spoons(FRAPPE_COFFEE).replace(/\.$/, '')}${sugar ? ` + ${t.spoons(sugar).replace(/\.$/, '')} (${t.sugar.label.toLowerCase()})` : ''}. ${text}` : text.replace('{milk}', String(milkMl)),
         clock:
           id === 'pull' ? { kind: 'up', note: t.brew.usually(...usual), stop: t.brew.stop, at: t.brew.at(recipe.yield), start: t.freddo.startShot, soon: usual[0], soonNote: t.brew.usually(...usual), silent: true }
           : id === 'shake' || id === 'milk' || id === 'froth' ? { kind: 'down', seconds: FREDDO_TIME[id], start: t.freddo.startTimer }
@@ -54,13 +56,31 @@
     }),
   );
 
-  // The double for a freddo is a shot like any other.
+  // The double for a freddo is a shot like any other. It is in the journal at once, and you taste it at the end.
+  interface Pulled { seconds: number; recipe: Recipe; saved: Shot | null }
+  let pulled = $state<Pulled | null>(null);
+  let rating = $state<Pulled | null>(null);
+  const last = $derived(app.bean ? app.shotsOf(app.bean.id).find((s) => s.drink === 'freddo') : undefined);
+  const rateLater = (saved: Shot) => (rating = { seconds: saved.time, recipe: saved.recipe, saved });
+
+  function begin() {
+    pulled = null;
+    index = 0;
+  }
   function timed(seconds: number) {
-    if (now !== 'pull' || !app.bean || seconds < 10) return;
-    void app.addShot({
+    if (now !== 'pull' || seconds < 10) return;
+    pulled = { seconds, recipe: { ...recipe }, saved: null };
+    if (!app.bean) return;
+    const saved: Shot = {
       id: crypto.randomUUID(), beanId: app.bean.id, at: Date.now(), time: Math.round(seconds), recipe: { ...recipe },
       taste: null, flags: [], grinderId: app.grinder.id, drink: 'freddo', ...(app.pre && { pre: app.pre }),
-    });
+    };
+    pulled.saved = saved;
+    void app.addShot(saved);
+  }
+  function rate() {
+    rating = pulled ?? { seconds: (usual[0] + usual[1]) / 2, recipe: { ...recipe }, saved: null };
+    index = -1;
   }
   $effect(() => (timer.running && now === 'pull' && app.settings.sound ? machineSound(app.pre) : undefined));
 
@@ -140,6 +160,10 @@
       </fieldset>
       {#if !frappe}
         <Stepper row label={t.coffeeIn} value={recipe.dose} step={0.5} min={5} max={30} unit="g" onchange={(v) => app.saveSettings({ freddoDose: v === app.dose ? undefined : v })} />
+        {#if recipe.grind !== null && app.bean}
+          {const bean = $derived(app.bean)}
+          <Stepper row label={t.grinder} value={recipe.grind} step={app.gear.grindStep} onchange={(grind) => app.setFreddo(bean, { ...recipe, grind })} />
+        {/if}
         <Stepper row label={t.espressoOut} value={app.freddo} step={1} min={20} max={90} unit="g" onchange={(freddo) => app.saveSettings({ freddo })} />
         {#if kind === 'cappuccino'}<Stepper row label={t.freddo.milk} value={milkMl} step={10} min={30} max={200} unit="ml" onchange={(milk) => app.saveSettings({ milk })} />{/if}
         <Recommended coffee={recipe.dose} out={recipe.yield} unit="g" ratio={FREDDO_RATIO} onreset={app.freddo === freddoYield(app.dose) && recipe.dose === app.dose ? undefined : () => app.saveSettings({ freddo: undefined, freddoDose: undefined })} />
@@ -151,11 +175,21 @@
         {#each FREDDO_KINDS as k (k)}<label><input type="radio" name="kind" value={k} checked={kind === k} onchange={() => app.saveUsual({ freddo: k })} />{t.freddo[k]}</label>{/each}
       </fieldset>
     {/if}
-    <button class="btn primary go" onclick={() => (index = 0)}>{frappe ? t.freddo.frappeStart : t.freddo.start}</button>
+    {#if !open && !frappe && last}<LastShot shot={last} onrate={() => rateLater(last)} />{/if}
+    <button class="btn primary go" onclick={begin}>{frappe ? t.freddo.frappeStart : t.freddo.start}</button>
   {:else}
-    <Guided {steps} bind:index {timer} ontimed={timed} onclose={() => (index = -1)} />
+    <Guided {steps} bind:index {timer} ontimed={timed} onclose={() => (index = -1)} onrate={frappe ? undefined : rate} />
   {/if}
 </Stage>
+{#if rating && app.bean}
+  <Review bean={app.bean} seconds={rating.seconds} recipe={rating.recipe} drink="freddo" saved={rating.saved} onclose={() => (rating = null)} />
+{:else if rating}
+  <Sheet label={t.brew.which} onclose={() => (rating = null)}>
+    <h1>{t.brew.which}</h1>
+    <BeanForm ondone={() => {}} />
+    <button class="btn plain" onclick={() => (rating = null)}>{t.cancel}</button>
+  </Sheet>
+{/if}
 
 <style>
   fieldset { flex-wrap: nowrap; padding-block: 0.4rem 0.6rem; }

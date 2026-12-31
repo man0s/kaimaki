@@ -1,8 +1,8 @@
 import { flushSync } from 'svelte';
 import { diagnose, type Diagnosis, type Lever } from '../core/diagnose';
 import { findDrift, FIRST_GRINDER, learnGrinder, onGrinder, type Drift, type GrindModel } from '../core/grinder';
-import { freddoYield } from '../core/drinks';
-import { coffeeLeft, daysOffRoast } from '../core/roast';
+import { freddoTarget, freddoYield } from '../core/drinks';
+import { coffeeLeft, daysOffRoast, round } from '../core/roast';
 import type { Bean, Gear, Grinder, Recipe, Shot, Taste } from '../core/types';
 import type { Backup } from './backup';
 import { putMany, putSettings, readAll, removeMany } from './db';
@@ -53,6 +53,15 @@ class App {
   dose = $derived(this.bean?.next.dose ?? this.settings.dose);
   freddoDose = $derived(this.settings.freddoDose ?? this.dose);
   freddo = $derived(this.settings.freddo ?? freddoYield(this.freddoDose));
+  /** The recipe for the next freddo. Grind and temperature follow the espresso, plus what your freddos taught you. */
+  freddoRecipe = $derived.by((): Recipe => {
+    const { grind = null, temp = null } = this.bean?.next ?? {};
+    return {
+      dose: this.freddoDose, yield: this.freddo,
+      grind: grind === null ? null : Math.max(0, round(grind + (this.bean?.freddoGrind?.[this.grinder.id] ?? 0), 0.01)),
+      temp: temp === null ? null : temp + (this.bean?.freddoTemp ?? 0),
+    };
+  });
   unsaved = $derived(this.shots.filter((s) => s.at > (this.settings.backupAt ?? 0)).length);
   remind = $derived(this.stored && this.unsaved >= REMIND);
 
@@ -114,7 +123,8 @@ class App {
     if (!bean || !shot.taste) return null;
     const grinderId = shot.grinderId ?? FIRST_GRINDER;
     const grinder = this.settings.grinders.find((g) => g.id === grinderId) ?? this.grinder;
-    const avoid = this.#shotsOn(bean, grinderId)
+    // What helps an espresso says little about a longer shot, so a freddo starts fresh.
+    const avoid = (shot.drink ? [] : this.#shotsOn(bean, grinderId))
       .filter((s) => s.at <= shot.at)
       .slice(0, 5)
       .flatMap(({ trial }) => (trial?.verdict === 'worse' ? [trial.lever] : []));
@@ -126,7 +136,8 @@ class App {
         gear: this.#gear(grinder),
         daysOffRoast: daysOffRoast(bean.roastedOn, shot.at),
         unevenBefore: this.shots.find((p) => p.beanId === s.beanId && p.at < s.at)?.flags.some((f) => f !== 'drying') ?? false,
-        model: this.model(bean, grinder),
+        model: s.drink ? null : this.model(bean, grinder),
+        ...(s.drink && { target: freddoTarget(bean.roast, s.recipe.dose, s.recipe.yield) }),
         avoid,
       });
     const advice = about(shot, shot.taste);
@@ -142,6 +153,17 @@ class App {
     const { trying: _, ...rest } = this.#latest(bean);
     const worthAsking = lever !== 'none' && lever !== 'water';
     await this.saveBean({ ...rest, next: { ...next }, ...(worthAsking && { trying: { shotId, lever, to: { ...next }, grinderId: this.grinder.id } }) });
+  }
+
+  /** Changes the next freddo and leaves the espresso alone. */
+  async setFreddo(bean: Bean, { dose, yield: out, grind, temp }: Recipe) {
+    const { freddoGrind, freddoTemp, ...rest } = this.#latest(bean);
+    const { next } = rest;
+    const grinds = { ...freddoGrind };
+    if (grind !== null && next.grind !== null) grinds[this.grinder.id] = round(grind - next.grind, 0.01);
+    const warmer = temp !== null && next.temp !== null ? temp - next.temp : freddoTemp;
+    await this.saveBean({ ...rest, freddoGrind: grinds, ...(warmer && { freddoTemp: warmer }) });
+    await this.saveSettings({ freddoDose: dose === this.dose ? undefined : dose, freddo: out === freddoYield(dose) ? undefined : out });
   }
 
   /** The change being tried, unless you have changed the recipe since */
@@ -244,6 +266,12 @@ class App {
       const { trying: _, ...rest } = bean;
       await this.saveBean(rest);
     }
+  }
+
+  /** A shot you tasted later */
+  async updateShot(shot: Shot) {
+    this.shots = this.shots.map((s) => (s.id === shot.id ? shot : s));
+    await this.#write(putMany([], [$state.snapshot(shot)]));
   }
 
   async removeShot(id: string) {

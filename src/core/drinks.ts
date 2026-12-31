@@ -1,3 +1,7 @@
+import type { Target } from './diagnose';
+import { ROASTS } from './roast';
+import type { Roast } from './types';
+
 /** Greek coffee is ordered by its sugar: sketos, me oligi, metrios, glykos. */
 export type Sweetness = 'none' | 'little' | 'medium' | 'sweet';
 export const SWEETNESS: Sweetness[] = ['none', 'little', 'medium', 'sweet'];
@@ -37,6 +41,16 @@ export function freddoSteps(kind: FreddoKind, sweetness: Sweetness): FreddoStep[
 /** How long a shot takes when it runs to another weight at the same grind. The first drops take equally long. */
 export function timeFor(time: number, from: number, to: number, soak: number): number {
   return Math.round(soak + ((time - soak) * to) / from);
+}
+
+/** Seconds before the first drops fall */
+export const SOAK = 5;
+
+/** What to aim for with a freddo: a longer shot, which also takes longer. Without pre-infusion. */
+export function freddoTarget(roast: Roast, dose: number, out: number): Target {
+  const { ratio, time } = ROASTS[roast];
+  const [from, to] = time.map((s) => timeFor(s, dose * ratio[1], out, SOAK));
+  return { ratio: [2, FREDDO_RATIO.from, FREDDO_RATIO.to], time: [from!, to!] };
 }
 
 /** Level teaspoons of instant coffee for one frappé */

@@ -197,7 +197,7 @@ export const id: Messages = {
   freddo: {
     recommended: 'Disarankan', kind: 'Jenis', espresso: 'Espresso', cappuccino: 'Cappuccino', frappe: 'Frappé', frappeStart: 'Buat frappé', instant: 'Kopi instan', start: 'Buat freddo', milk: 'Susu', ice: 'Es', full: 'Gelas penuh',
     steps: {
-      pull: ['Buat dobel', 'Gilingan seperti biasa, tapi biarkan lebih banyak mengalir ke gelas freddo. Espresso ini masuk ke jurnalmu.'],
+      pull: ['Buat dobel', 'Biarkan mengalir lebih banyak daripada untuk espresso, langsung ke gelas freddo. Espresso ini masuk ke jurnalmu.'],
       sugar: ['Gula sekarang', 'Gula larut di kopi panas, bukan di kopi dingin.'],
       shake: ['Kocok dengan es', 'Dua atau tiga es batu di gelas, lalu pengocok selama 10 sampai 15 detik, sampai dingin dan kental.'],
       strain: ['Saring ke atas es baru', 'Isi gelas dengan es batu baru dan tuang lewat saringan. Es yang setengah cair tertinggal dan tidak mengencerkannya.'],

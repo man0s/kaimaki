@@ -199,7 +199,7 @@ export const de: Messages = {
   freddo: {
     recommended: 'Empfohlen', kind: 'Art', espresso: 'Espresso', cappuccino: 'Cappuccino', frappe: 'Frappé', frappeStart: 'Frappé machen', instant: 'Instantkaffee', start: 'Freddo machen', milk: 'Milch', ice: 'Eis', full: 'Volles Glas',
     steps: {
-      pull: ['Mach einen Doppelten', 'Mahlgrad wie immer, aber lass mehr in den Freddo-Becher laufen. Der Shot kommt in dein Tagebuch.'],
+      pull: ['Mach einen Doppelten', 'Lass mehr laufen als für einen Espresso, direkt in den Freddo-Becher. Der Shot kommt in dein Tagebuch.'],
       sugar: ['Jetzt kommt der Zucker', 'In heißem Kaffee löst er sich, in kaltem nicht.'],
       shake: ['Mit Eis aufschäumen', 'Zwei oder drei Würfel in den Becher, dann 10 bis 15 Sekunden schäumen, bis er kalt und dick ist.'],
       strain: ['Über frisches Eis abseihen', 'Füll das Glas mit neuen Würfeln und gieß durch das Sieb des Bechers. Das halb geschmolzene Eis bleibt zurück und verwässert nichts.'],

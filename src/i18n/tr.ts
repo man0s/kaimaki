@@ -197,7 +197,7 @@ export const tr: Messages = {
   freddo: {
     recommended: 'Önerilen', kind: 'Tür', espresso: 'Espresso', cappuccino: 'Cappuccino', frappe: 'Frappé', frappeStart: 'Frappé yap', instant: 'Hazır kahve', start: 'Freddo yap', milk: 'Süt', ice: 'Buz', full: 'Dolu bardak',
     steps: {
-      pull: ['Bir double çek', 'Her zamanki öğütme, ama freddo kabına daha çok aksın. Kahve günlüğüne kaydedilir.'],
+      pull: ['Bir double çek', 'Espressodan daha çok aksın, doğrudan freddo kabına. Kahve günlüğüne kaydedilir.'],
       sugar: ['Şeker şimdi', 'Sıcak kahvede erir, soğukta erimez.'],
       shake: ['Buzla köpürt', 'Kaba iki üç küp buz at, soğuyup koyulaşana kadar 10–15 saniye köpürt.'],
       strain: ['Taze buzun üzerine süz', 'Bardağı yeni buzla doldur, kabın süzgecinden dök. Yarı erimiş buz geride kalır ve kahveyi sulandırmaz.'],

@@ -31,7 +31,7 @@ const numbers = (v: unknown) => v === undefined || (obj(v) && Object.values(v).e
 const isBean = (v: unknown): v is Bean =>
   obj(v) && typeof v.id === 'string' && typeof v.name === 'string' && ['light', 'medium', 'dark'].includes(v.roast as string) &&
   (v.roastedOn === null || typeof v.roastedOn === 'string') && num(v.createdAt) && isRecipe(v.next) &&
-  (v.best === undefined || isBest(v.best)) && numbers(v.grinds) && (v.bag === undefined || (obj(v.bag) && num(v.bag.grams) && num(v.bag.at))) &&
+  (v.best === undefined || isBest(v.best)) && numbers(v.grinds) && numbers(v.freddoGrind) && maybe(v.freddoTemp) && (v.bag === undefined || (obj(v.bag) && num(v.bag.grams) && num(v.bag.at))) &&
   (v.trying === undefined || (obj(v.trying) && text(v.trying.shotId) && isLever(v.trying.lever) && isRecipe(v.trying.to) && text(v.trying.grinderId)));
 const isShot = (v: unknown): v is Shot =>
   obj(v) && typeof v.id === 'string' && typeof v.beanId === 'string' && num(v.at) && num(v.time) && isRecipe(v.recipe) &&

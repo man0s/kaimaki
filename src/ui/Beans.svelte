@@ -9,6 +9,7 @@
   import { saveBackup } from '../lib/save';
   import type { Shared } from '../lib/share';
   import Progress from './Progress.svelte';
+  import Review from './Review.svelte';
   import Share from './Share.svelte';
   import Sheet from './Sheet.svelte';
   import TasteMap from './TasteMap.svelte';
@@ -16,6 +17,7 @@
   const t = $derived(i18n.t);
   let editing = $state<Bean | 'new' | null>(null);
   let openShot = $state<Shot | null>(null);
+  let rating = $state<Shot | null>(null);
   const bean = $derived(app.bean);
   let sharing = $state<Shared | null>(null);
   const shots = $derived(bean ? app.shotsOf(bean.id) : []);
@@ -43,10 +45,13 @@
     const i = app.settings.grinders.findIndex((g) => g.id === grinderId);
     return t.beans.atGrind(grind) + (app.settings.grinders.length > 1 && i >= 0 ? ` (${app.settings.grinders[i]!.name || t.setup.nth(i + 1)})` : '');
   }
-  async function again(recipe: Recipe, grinderId?: string) {
-    if (bean) await app.brewAgain(bean, recipe, grinderId);
+  async function again(recipe: Recipe, grinderId = FIRST_GRINDER, drink?: Shot['drink']) {
+    if (bean && drink) {
+      if (app.settings.grinders.some((g) => g.id === grinderId)) await app.useGrinder(grinderId);
+      await app.setFreddo(app.bean!, { ...recipe, grind: grinderId === app.grinder.id ? recipe.grind : null });
+    } else if (bean) await app.brewAgain(bean, recipe, grinderId);
     openShot = null;
-    location.hash = 'brew';
+    location.hash = drink ?? 'brew';
   }
   function removeBean(b: Bean) {
     const count = app.shotsOf(b.id).length;
@@ -122,8 +127,9 @@
   <Sheet label={t.beans.shots} onclose={() => (openShot = null)}>
     <p class="muted">{day.format(s.at)}: {t.beans.shot(s.recipe.dose, s.recipe.yield, s.time)}</p>
     {#if advice}<Advice diagnosis={advice} />{:else}<p>{t.beans.noAdvice}</p>{/if}
-    <button class="btn primary" onclick={() => again(s.recipe, s.grinderId)}>{t.beans.again}</button>
-    {#if bean}
+    {#if !s.taste}<button class="btn primary" onclick={() => { rating = s; openShot = null; }}>{t.review.title}</button>{/if}
+    <button class={['btn', { primary: s.taste }]} onclick={() => again(s.recipe, s.grinderId, s.drink)}>{t.beans.again}</button>
+    {#if bean && !s.drink}
       {const isBest = $derived(s.id === bean.best?.shotId)}
       <button class="btn" onclick={() => { void app.setBest(bean, isBest ? null : s); openShot = null; }}>{isBest ? t.beans.forgetBest : t.beans.saveBest}</button>
     {/if}
@@ -133,6 +139,7 @@
   </Sheet>
 {/if}
 
+{#if rating && bean}<Review {bean} seconds={rating.time} recipe={rating.recipe} drink={rating.drink} saved={rating} onclose={() => (rating = null)} />{/if}
 {#if sharing}<Share shared={sharing} onclose={() => (sharing = null)} />{/if}
 
 <style>

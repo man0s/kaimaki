@@ -197,7 +197,7 @@ export const vi: Messages = {
   freddo: {
     recommended: 'Nên dùng', kind: 'Loại', espresso: 'Espresso', cappuccino: 'Cappuccino', frappe: 'Frappé', frappeStart: 'Làm frappé', instant: 'Cà phê hòa tan', start: 'Làm freddo', milk: 'Sữa', ice: 'Đá', full: 'Ly đầy',
     steps: {
-      pull: ['Pha một shot đôi', 'Cỡ xay như thường, nhưng để chảy nhiều hơn vào ca freddo. Lần pha sẽ vào nhật ký của bạn.'],
+      pull: ['Pha một shot đôi', 'Để chảy nhiều hơn so với một ly espresso, thẳng vào ca freddo. Lần pha sẽ vào nhật ký của bạn.'],
       sugar: ['Cho đường ngay', 'Đường tan trong cà phê nóng, không tan trong cà phê lạnh.'],
       shake: ['Đánh bọt với đá', 'Hai hoặc ba viên đá trong ca, rồi đánh 10 đến 15 giây, đến khi lạnh và sánh.'],
       strain: ['Lọc lên đá mới', 'Cho đá mới vào đầy ly và rót qua lưới lọc. Đá tan dở ở lại trong ca và không làm loãng.'],

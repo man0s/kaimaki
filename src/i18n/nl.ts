@@ -199,7 +199,7 @@ export const nl: Messages = {
   freddo: {
     recommended: 'Aanbevolen', kind: 'Soort', espresso: 'Espresso', cappuccino: 'Cappuccino', frappe: 'Frappé', frappeStart: 'Maak een frappé', instant: 'Oploskoffie', start: 'Maak een freddo', milk: 'Melk', ice: 'IJs', full: 'Vol glas',
     steps: {
-      pull: ['Zet een dubbele', 'Je vaste maling, maar laat er meer in de freddobeker lopen. De shot komt in je logboek.'],
+      pull: ['Zet een dubbele', 'Laat er meer doorlopen dan voor een espresso, rechtstreeks in de freddobeker. De shot komt in je logboek.'],
       sugar: ['Nu de suiker erin', 'In hete koffie lost hij op, in koude niet.'],
       shake: ['Klop hem op met ijs', 'Twee of drie blokjes in de beker, dan 10 tot 15 seconden opschuimen, tot hij koud en dik is.'],
       strain: ['Zeef hem over vers ijs', 'Vul het glas met nieuwe blokjes en schenk door de zeef van de beker. Het halfgesmolten ijs blijft achter en verwatert niets.'],

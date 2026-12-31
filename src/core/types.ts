@@ -35,6 +35,10 @@ export interface Bean {
   best?: Best;
   /** Where these beans were on your other grinders. The current one is in `next`. */
   grinds?: Record<string, number>;
+  /** How far the grind for a freddo is from `next`, by grinder. It moves along when the espresso changes. */
+  freddoGrind?: Record<string, number>;
+  /** The same for the temperature */
+  freddoTemp?: number;
   /** What was left in the bag, in grams, when you last said so */
   bag?: { grams: number; at: number };
   /** The advice you are following. The next shot shows whether it helped. */

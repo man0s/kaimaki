@@ -199,7 +199,7 @@ export const it: Messages = {
   freddo: {
     recommended: 'Consigliato', kind: 'Tipo', espresso: 'Espresso', cappuccino: 'Cappuccino', frappe: 'Frappé', frappeStart: 'Fai un frappé', instant: 'Solubile', start: 'Fai un freddo', milk: 'Latte', ice: 'Ghiaccio', full: 'Bicchiere pieno',
     steps: {
-      pull: ['Fai un doppio', 'Macinatura di sempre, ma lascia scorrere di più nel bicchiere del freddo. Il caffè va nel tuo diario.'],
+      pull: ['Fai un doppio', 'Lascia scorrere più che per un espresso, direttamente nel bicchiere del freddo. Il caffè va nel tuo diario.'],
       sugar: ['Lo zucchero va adesso', 'Nel caffè caldo si scioglie, in quello freddo no.'],
       shake: ['Montalo con il ghiaccio', 'Due o tre cubetti, poi il frullino per 10–15 secondi, finché è freddo e denso.'],
       strain: ['Filtra su ghiaccio nuovo', 'Riempi il bicchiere di cubetti nuovi e versa attraverso il colino. Il ghiaccio mezzo sciolto resta dentro e non lo annacqua.'],

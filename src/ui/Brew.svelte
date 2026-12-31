@@ -2,16 +2,16 @@
   import { onDestroy } from 'svelte';
   import { GRIND_STEPS, predictTime } from '../core/grinder';
   import { daysOffRoast, freshness, ROASTS, round, scale } from '../core/roast';
-  import type { Recipe } from '../core/types';
+  import type { Recipe, Shot } from '../core/types';
   import { Slosh, type Camera } from '../gl/bar';
   import { pourScene } from '../gl/pour';
   import { allowSound, buzz, machineSound } from '../lib/chime';
-  import { tasteWords } from '../lib/describe';
   import { i18n } from '../lib/i18n.svelte';
   import { app } from '../lib/store.svelte';
   import { Timer } from '../lib/timer.svelte';
   import BeanForm from './BeanForm.svelte';
   import Counter from './Counter.svelte';
+  import LastShot from './LastShot.svelte';
   import Logo from './Logo.svelte';
   import Review from './Review.svelte';
   import Running from './Running.svelte';
@@ -28,6 +28,8 @@
   $effect(() => (timer.running && app.settings.sound ? machineSound(app.pre) : undefined));
 
   let reviewing = $state<number | null>(null);
+  /** An earlier shot to taste now */
+  let late = $state<Shot | null>(null);
   let keepRatio = $state(true);
   let open = $state(false);
 
@@ -59,7 +61,6 @@
   const strayed = $derived(best && next ? (Object.keys(next) as (keyof Recipe)[]).some((k) => next[k] !== best.recipe[k]) : false);
 
   const last = $derived(bean ? app.shotsOf(bean.id).find((s) => !s.drink) : undefined);
-  const lastTaste = $derived(last?.flags.includes('both') ? t.flags.both : last?.taste ? tasteWords(last.taste) : '');
 
   // Feel when the shot reaches its usual time, with your eyes on the cup.
   const due = $derived(timer.running && timer.elapsed >= profile.time[0] + app.pre);
@@ -152,7 +153,7 @@
       {:else if !open && app.remind}
         <a class="hint" href="#beans">{t.backup.remind(app.unsaved)}</a>
       {:else if !open && last}
-        <a class="hint last" href="#beans"><span>{t.brew.last}: <bdi>{Math.round(last.time)} s</bdi>{#if lastTaste},&#32;<b>{lastTaste.toLocaleLowerCase(i18n.lang)}</b>{/if}</span></a>
+        <LastShot shot={last} onrate={() => (late = last)} />
       {/if}
       <button class="btn primary go" onclick={start}>{t.brew.start}</button>
       <button class="late" onclick={() => (reviewing = 28 + app.pre)}>{t.brew.already}</button>
@@ -160,6 +161,8 @@
   </Stage>
   {#if reviewing !== null}
     <Review {bean} seconds={reviewing} onclose={() => (reviewing = null)} />
+  {:else if late}
+    <Review {bean} seconds={late.time} recipe={late.recipe} saved={late} onclose={() => (late = null)} />
   {/if}
 {/if}
 
@@ -172,7 +175,6 @@
   .add { display: flex; justify-content: space-between; align-items: center; padding-block: 0.35rem; font-weight: 600; }
   a.hint { color: inherit; }
   .hint { min-height: 2.75rem; padding: 0.3rem 0.5rem; border: 0; background: none; text-align: center; line-height: 1.35; }
-  .last { display: grid; place-items: center; padding-inline: 0; font-size: 0.95rem; text-decoration: none; }
   .hint b { color: var(--accent); }
   .keep { display: flex; gap: 0.6rem; align-items: center; min-height: 3rem; }
   .keep input { width: 1.25rem; height: 1.25rem; accent-color: var(--accent); }

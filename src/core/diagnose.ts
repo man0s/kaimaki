@@ -1,5 +1,5 @@
 import { grindFor, predictTime, type GrindModel } from './grinder';
-import { freshness, ROASTS, round } from './roast';
+import { freshness, ROASTS, round, type RoastProfile } from './roast';
 import type { Flag, Gear, Recipe, Roast, Taste } from './types';
 
 export type Kind = 'good' | 'under' | 'over' | 'uneven' | 'weak' | 'strong';
@@ -10,6 +10,9 @@ export type Why =
   | 'prepAgain' | 'channels' | 'slowSour' | 'fastSour' | 'sourThin' | 'moreWater' | 'moreHeat' | 'atTheEdge' | 'tooLong' | 'drying'
   | 'fastBitter' | 'heavyBitter' | 'lastGrams' | 'lessHeat' | 'shortAlready' | 'weakShorter' | 'weakFiner' | 'strongLonger' | 'strongCoarser' | 'triedAll' | 'good';
 export type Note = 'stir' | 'headroom' | 'resting' | 'fading' | 'clean' | 'darkRoast';
+
+/** Limits for another drink than an espresso */
+export type Target = Pick<RoastProfile, 'ratio' | 'time'>;
 
 export interface Input {
   recipe: Recipe;
@@ -24,6 +27,8 @@ export interface Input {
   model?: GrindModel | null;
   /** Changes that made it worse lately */
   avoid?: Lever[];
+  /** Replaces the limits of the roast */
+  target?: Target;
 }
 
 export interface Diagnosis {
@@ -42,7 +47,7 @@ const HEAVY = 0.25;
 /** Turns one tasted shot into one change. Only ever one, or you cannot tell what helped. */
 export function diagnose(input: Input): Diagnosis {
   const { recipe, time, roast, taste, flags } = input;
-  const { ratio: ratios, temp: temps, time: window } = ROASTS[roast];
+  const { ratio: ratios, temp: temps, time: window } = { ...ROASTS[roast], ...input.target };
   const ratio = recipe.yield / recipe.dose;
   const fast = time < window[0];
   const slow = time > window[1];
@@ -95,8 +100,8 @@ export function diagnose(input: Input): Diagnosis {
   return { kind, lever, why, next: apply(input, lever, size), notes: notes(input, kind) };
 }
 
-function apply({ recipe, roast, time, gear, model }: Input, lever: Lever, size: number): Recipe {
-  const { ratio, temp, time: window } = ROASTS[roast];
+function apply({ recipe, roast, time, gear, model, target: other }: Input, lever: Lever, size: number): Recipe {
+  const { ratio, temp, time: window } = { ...ROASTS[roast], ...other };
   const next = { ...recipe };
   switch (lever) {
     case 'finer':

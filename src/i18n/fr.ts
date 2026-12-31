@@ -199,7 +199,7 @@ export const fr: Messages = {
   freddo: {
     recommended: 'Conseillé', kind: 'Type', espresso: 'Espresso', cappuccino: 'Cappuccino', frappe: 'Frappé', frappeStart: 'Faire un frappé', instant: 'Café soluble', start: 'Faire un freddo', milk: 'Lait', ice: 'Glace', full: 'Verre plein',
     steps: {
-      pull: ['Fais un double', 'Mouture habituelle, mais laisse couler plus dans le gobelet à freddo. Le café va dans ton journal.'],
+      pull: ['Fais un double', 'Laisse couler plus que pour un espresso, directement dans le gobelet à freddo. Le café va dans ton journal.'],
       sugar: ['Le sucre, c’est maintenant', 'Il fond dans le café chaud, pas dans le froid.'],
       shake: ['Mousse-le avec de la glace', 'Deux ou trois glaçons dans le gobelet, puis le mousseur pendant 10 à 15 secondes, jusqu’à ce qu’il soit froid et épais.'],
       strain: ['Filtre sur de la glace fraîche', 'Remplis le verre de glaçons neufs, puis verse à travers la passoire du gobelet. La glace à moitié fondue reste dedans et ne dilue rien.'],

@@ -204,7 +204,7 @@ export const en = {
   freddo: {
     recommended: 'Recommended', kind: 'Kind', espresso: 'Espresso', cappuccino: 'Cappuccino', frappe: 'Frappé', frappeStart: 'Make a frappé', instant: 'Instant coffee', start: 'Make a freddo', milk: 'Milk', ice: 'Ice', full: 'Full glass',
     steps: {
-      pull: ['Pull a double', 'Your usual grind, but let more run into the freddo cup. The shot goes into your journal.'],
+      pull: ['Pull a double', 'Let more run than for an espresso, straight into the freddo cup. The shot goes into your journal.'],
       sugar: ['Sugar goes in now', 'It dissolves in hot coffee, but not in cold.'],
       shake: ['Froth it with ice', 'Two or three cubes in the cup, then the frother for 10 to 15 seconds, until it is cold and thick.'],
       strain: ['Strain it over fresh ice', 'Fill the glass with new cubes, then pour through the strainer of the cup. The half-melted ice stays behind instead of watering it down.'],

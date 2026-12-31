@@ -197,7 +197,7 @@ export const zh: Messages = {
   freddo: {
     recommended: '推荐', kind: '种类', espresso: 'Espresso', cappuccino: 'Cappuccino', frappe: 'Frappé', frappeStart: '做一杯 Frappé', instant: '速溶咖啡', start: '做一杯 Freddo', milk: '牛奶', ice: '冰块', full: '满杯',
     steps: {
-      pull: ['萃取双份', '研磨照常，但让更多咖啡流进 Freddo 杯。这一杯会存入记录。'],
+      pull: ['萃取双份', '比平时的浓缩多流一些，直接流进 Freddo 杯。这一杯会存入记录。'],
       sugar: ['现在加糖', '糖在热咖啡里会化，在冷的里不会。'],
       shake: ['加冰打发', '杯里放两三块冰，用打泡器打 10 到 15 秒，直到又冰又稠。'],
       strain: ['滤到新的冰上', '在玻璃杯里装满新冰，再通过杯上的滤孔倒入。半融的冰留在杯里，不会冲淡。'],

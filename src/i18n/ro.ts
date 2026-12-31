@@ -202,7 +202,7 @@ export const ro: Messages = {
   freddo: {
     recommended: 'Recomandat', kind: 'Fel', espresso: 'Espresso', cappuccino: 'Cappuccino', frappe: 'Frappé', frappeStart: 'Fă un frappé', instant: 'Cafea instant', start: 'Fă un freddo', milk: 'Lapte', ice: 'Gheață', full: 'Pahar plin',
     steps: {
-      pull: ['Fă un dublu', 'Măcinarea de obicei, dar lasă să curgă mai mult în paharul de freddo. Espressoul intră în jurnal.'],
+      pull: ['Fă un dublu', 'Lasă să curgă mai mult decât pentru un espresso, direct în paharul de freddo. Espressoul intră în jurnal.'],
       sugar: ['Acum zahărul', 'Se topește în cafea fierbinte, nu în cafea rece.'],
       shake: ['Spumează cu gheață', 'Două sau trei cuburi în pahar, apoi spumatorul 10–15 secunde, până e rece și gros.'],
       strain: ['Strecoară peste gheață nouă', 'Umple paharul cu cuburi noi și toarnă prin sită. Gheața pe jumătate topită rămâne înăuntru și nu o subțiază.'],

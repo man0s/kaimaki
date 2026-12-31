@@ -199,7 +199,7 @@ export const pt: Messages = {
   freddo: {
     recommended: 'Recomendado', kind: 'Tipo', espresso: 'Espresso', cappuccino: 'Cappuccino', frappe: 'Frappé', frappeStart: 'Fazer um frappé', instant: 'Café solúvel', start: 'Fazer um freddo', milk: 'Leite', ice: 'Gelo', full: 'Copo cheio',
     steps: {
-      pull: ['Tira um duplo', 'A moagem do costume, mas deixa cair mais no copo do freddo. O café vai para o teu diário.'],
+      pull: ['Tira um duplo', 'Deixa cair mais do que para um espresso, diretamente no copo do freddo. O café vai para o teu diário.'],
       sugar: ['O açúcar é agora', 'Dissolve-se em café quente, no frio não.'],
       shake: ['Bate-o com gelo', 'Dois ou três cubos no copo e depois o batedor 10 a 15 segundos, até ficar frio e espesso.'],
       strain: ['Coa sobre gelo novo', 'Enche o copo com cubos novos e verte pelo coador. O gelo meio derretido fica para trás e não o agua.'],

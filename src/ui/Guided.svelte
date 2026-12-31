@@ -16,8 +16,8 @@
   import type { Timer } from '../lib/timer.svelte';
   import Running from './Running.svelte';
 
-  interface Props { steps: Step[]; index: number; timer: Timer; /** Called when a clock stops, with its seconds */ ontimed?: (seconds: number) => void; onclose: () => void }
-  let { steps, index = $bindable(), timer, ontimed, onclose }: Props = $props();
+  interface Props { steps: Step[]; index: number; timer: Timer; /** Called when a clock stops, with its seconds */ ontimed?: (seconds: number) => void; onclose: () => void; /** Asks how it tastes at the end */ onrate?: (() => void) | undefined }
+  let { steps, index = $bindable(), timer, ontimed, onclose, onrate }: Props = $props();
 
   const t = $derived(i18n.t);
   const step = $derived(steps[index]!);
@@ -64,6 +64,9 @@
   <Running {timer} time={clock(Math.max(0, Math.ceil(left)))} note="" stop={t.done} onstop={() => finish()} />
 {:else}
   {#if step.clock}<button class="btn primary go" onclick={start}>{step.clock.start}</button>
+  {:else if last && onrate}
+    <button class="btn primary go" onclick={onrate}>{t.review.title}</button>
+    <button class="late" onclick={onclose}>{t.done}</button>
   {:else}<button class="btn primary go" onclick={() => (last ? onclose() : (index += 1))}>{last ? t.done : t.next}</button>{/if}
   {#if !last}
     <div class="ends">

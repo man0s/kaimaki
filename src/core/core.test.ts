@@ -4,7 +4,7 @@ import { parseBackup } from '../lib/backup';
 import { fromHash, toLink } from '../lib/share';
 import { upgradeSettings } from '../lib/settings';
 import { diagnose, type Lever } from './diagnose';
-import { freddoSteps, freddoYield, greekRecipe, timeFor } from './drinks';
+import { freddoSteps, freddoTarget, freddoYield, greekRecipe, timeFor } from './drinks';
 import { findDrift, grindFor, learnGrinder, onGrinder, predictTime } from './grinder';
 import { coffeeLeft, daysOffRoast, freshness, scale } from './roast';
 import { cupTimes, matchTaste, readBlind, readCups } from './senses';
@@ -26,6 +26,23 @@ describe('diagnose', () => {
     });
     const [kind, lever, next] = v.expect as [string, string, (number | null)[]];
     expect([result.kind, result.lever, result.next]).toEqual([kind, lever, recipe(next)]);
+  });
+
+  it('judges a freddo as the longer shot it is', () => {
+    const shot = { recipe: recipe([18, 45, 10, 92]), roast: 'medium' as Roast, flags: [], gear };
+    const target = freddoTarget('medium', 18, 45);
+    expect(target.time).toEqual([29, 41]);
+    const taste = (balance: number, time: number, strength = 0) => {
+      const { lever, next } = diagnose({ ...shot, time, target, taste: { balance, strength } });
+      return [lever, next.yield, next.grind];
+    };
+    expect(taste(0, 36)).toEqual(['none', 45, 10]);
+    expect(taste(-0.5, 36)).toEqual(['longer', 48.5, 10]);
+    expect(taste(-0.5, 25)).toEqual(['finer', 45, 9]);
+    expect(taste(0.5, 36)).toEqual(['shorter', 41.5, 10]);
+    expect(taste(0, 36, -0.5)).toEqual(['shorter', 41.5, 10]);
+    // The same shot as an espresso would count as too slow.
+    expect(diagnose({ ...shot, time: 36, taste: { balance: 0.5, strength: 0 } }).lever).toBe('coarser');
   });
 
   it('never changes more than one thing', () => {
