@@ -9,6 +9,7 @@
   import { i18n } from '../lib/i18n.svelte';
   import { app } from '../lib/store.svelte';
   import { Timer } from '../lib/timer.svelte';
+  import Counter from './Counter.svelte';
   import Guided, { type Step } from './Guided.svelte';
   import Recommended from './Recommended.svelte';
   import Stage from './Stage.svelte';
@@ -24,6 +25,12 @@
   const cup = $derived(app.settings.greek ?? GREEK_CUP);
   let open = $state(false);
   const recipe = $derived(greekRecipe(cups, sweetness, cup));
+  const values = $derived<[string, string][]>([
+    [t.greek.coffee, `${recipe.coffee} g`],
+    [t.water, `${recipe.water} ml`],
+    [t.guide.ratio, `1 : ${round(recipe.water / recipe.coffee, 0.1)}`],
+    [t.sugar.label, t.spoons(recipe.sugar)],
+  ]);
   const amounts = $derived(`${recipe.water} ml, ${recipe.coffee} g${recipe.sugar ? `, ${t.spoons(recipe.sugar)}` : ''}`);
   /** When the foam rose last time with this many cups. It depends on your stove, so nobody else can tell you. */
   const sand = $derived(app.settings.sand ?? false);
@@ -72,31 +79,21 @@
 <h1 class="hidden">{t.drinks.greek}</h1>
 <Stage {scene} bind:width bind:height drinks>
   {#if index < 0}
-    <Stepper row label={t.greek.cups} value={cups} step={1} min={1} max={4} onchange={(v) => (cups = Math.round(v))} />
-    {#if open}
+    {#if !open}<Stepper row label={t.greek.cups} value={cups} step={1} min={1} max={4} onchange={(v) => (cups = Math.round(v))} />{/if}
+    <Counter bind:open {values}>
+      <fieldset class="choice">
+        <legend class="hidden">{t.sugar.label}</legend>
+        {#each SWEETNESS as s (s)}<label><input type="radio" name="sweetness" value={s} bind:group={sweetness} />{t.sugar[s]}</label>{/each}
+      </fieldset>
+      <fieldset class="choice">
+        <legend class="hidden">{t.greek.heatOn}</legend>
+        <label><input type="radio" name="heat" checked={!sand} onchange={() => app.saveSettings({ sand: false })} />{t.greek.stove}</label>
+        <label><input type="radio" name="heat" checked={sand} onchange={() => app.saveSettings({ sand: true })} />{t.greek.sand}</label>
+      </fieldset>
       <Stepper row label={t.water} value={recipe.water} step={5 * cups} min={40 * cups} max={150 * cups} unit="ml" onchange={(v) => app.saveSettings({ greek: { ...cup, water: v / cups } })} />
       <Stepper row label={t.greek.coffee} value={recipe.coffee} step={0.5 * cups} min={3 * cups} max={20 * cups} unit="g" onchange={(v) => app.saveSettings({ greek: { ...cup, coffee: v / cups } })} />
       <Recommended coffee={recipe.coffee} out={recipe.water} unit="ml" ratio={GREEK_RATIO} onreset={cup.water === GREEK_CUP.water && cup.coffee === GREEK_CUP.coffee ? undefined : () => app.saveSettings({ greek: undefined })} />
-    {:else}
-    <fieldset class="choice">
-      <legend class="hidden">{t.greek.heatOn}</legend>
-      <label><input type="radio" name="heat" checked={!sand} onchange={() => app.saveSettings({ sand: false })} />{t.greek.stove}</label>
-      <label><input type="radio" name="heat" checked={sand} onchange={() => app.saveSettings({ sand: true })} />{t.greek.sand}</label>
-    </fieldset>
-    <fieldset class="choice">
-      <legend class="hidden">{t.sugar.label}</legend>
-      {#each SWEETNESS as s (s)}<label><input type="radio" name="sweetness" value={s} bind:group={sweetness} />{t.sugar[s]}</label>{/each}
-    </fieldset>
-    {/if}
-    <div class="values four">
-      {#if !open}
-        <span><b>{recipe.coffee} g</b>{t.greek.coffee}</span>
-        <span><b>{recipe.water} ml</b>{t.water}</span>
-      {/if}
-      <span><b>1 : {round(recipe.water / recipe.coffee, 0.1)}</b>{t.guide.ratio}</span>
-      <span><b>{t.spoons(recipe.sugar)}</b>{t.sugar.label}</span>
-    </div>
-    <button class="late change" aria-expanded={open} onclick={() => (open = !open)}>{open ? t.brew.closeRecipe : t.brew.openRecipe}</button>
+    </Counter>
     <button class="btn primary go" onclick={() => (index = 0)}>{t.greek.start}</button>
   {:else}
     <Guided {steps} bind:index {timer} ontimed={timed} onclose={() => (index = -1)} />

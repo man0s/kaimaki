@@ -10,6 +10,7 @@
   import { i18n } from '../lib/i18n.svelte';
   import { app } from '../lib/store.svelte';
   import { Timer } from '../lib/timer.svelte';
+  import Counter from './Counter.svelte';
   import Guided, { type Step } from './Guided.svelte';
   import Recommended from './Recommended.svelte';
   import Stage from './Stage.svelte';
@@ -33,6 +34,12 @@
   const now = $derived<FreddoStep | null>(index < 0 ? null : ids[index]!);
   const frappe = $derived(kind === 'frappe');
   const sugar = $derived(COLD_SUGAR[sweetness]);
+  const values = $derived<[string, string][]>([
+    ...(frappe
+      ? [[t.freddo.instant, t.spoons(FRAPPE_COFFEE)] as [string, string]]
+      : ([[t.coffeeIn, `${recipe.dose} g`], [t.drinks.espresso, `${recipe.yield} g`], [t.guide.ratio, `1 : ${round(recipe.yield / recipe.dose, 0.1)}`]] as [string, string][])),
+    [t.sugar.label, t.spoons(sugar)],
+  ]);
   const steps = $derived<Step[]>(
     ids.map((id) => {
       const [title, text] = t.freddo.steps[id];
@@ -126,36 +133,23 @@
 <h1 class="hidden">Freddo</h1>
 <Stage {scene} {slosh} bind:width bind:height drinks>
   {#if index < 0}
-    {#if open && !frappe}
-      <Stepper row label={t.drinks.espresso} value={app.freddo} step={1} min={20} max={90} unit="g" onchange={(freddo) => app.saveSettings({ freddo })} />
-      {#if kind === 'cappuccino'}<Stepper row label={t.freddo.milk} value={milkMl} step={10} min={30} max={200} unit="ml" onchange={(milk) => app.saveSettings({ milk })} />{/if}
-    {:else}
-      <div class="pick">
-        <fieldset class="choice small">
-          <legend class="hidden">{t.freddo.kind}</legend>
-          {#each ['espresso', 'cappuccino', 'frappe'] as const as k (k)}<label><input type="radio" name="kind" value={k} bind:group={kind} />{t.freddo[k]}</label>{/each}
-        </fieldset>
-        <fieldset class="choice small">
-          <legend class="hidden">{t.sugar.label}</legend>
-          {#each SWEETNESS as s (s)}<label><input type="radio" name="sweetness" value={s} bind:group={sweetness} />{t.sugar[s]}</label>{/each}
-        </fieldset>
-      </div>
+    {#if !open}
+      <fieldset class="choice">
+        <legend class="hidden">{t.freddo.kind}</legend>
+        {#each ['espresso', 'cappuccino', 'frappe'] as const as k (k)}<label><input type="radio" name="kind" value={k} bind:group={kind} />{t.freddo[k]}</label>{/each}
+      </fieldset>
     {/if}
-    {#if frappe}
-      <div class="values">
-        <span><b>{t.spoons(FRAPPE_COFFEE)}</b>{t.freddo.instant}</span>
-        <span><b>{t.spoons(sugar)}</b>{t.sugar.label}</span>
-      </div>
-    {:else}
-      <div class="values four">
-        <span><b>{recipe.dose} g</b>{t.coffeeIn}</span>
-        {#if !open}<span><b>{recipe.yield} g</b>{t.drinks.espresso}</span>{/if}
-        <span><b>1 : {round(recipe.yield / recipe.dose, 0.1)}</b>{t.guide.ratio}</span>
-        <span><b>{t.spoons(sugar)}</b>{t.sugar.label}</span>
-      </div>
-      <Recommended coffee={recipe.dose} out={recipe.yield} unit="g" ratio={FREDDO_RATIO} onreset={app.freddo === freddoYield(app.dose) ? undefined : () => app.saveSettings({ freddo: undefined })} />
-      <button class="late change" aria-expanded={open} onclick={() => (open = !open)}>{open ? t.brew.closeRecipe : t.brew.openRecipe}</button>
-    {/if}
+    <Counter bind:open {values}>
+      <fieldset class="choice">
+        <legend class="hidden">{t.sugar.label}</legend>
+        {#each SWEETNESS as s (s)}<label><input type="radio" name="sweetness" value={s} bind:group={sweetness} />{t.sugar[s]}</label>{/each}
+      </fieldset>
+      {#if !frappe}
+        <Stepper row label={t.drinks.espresso} value={app.freddo} step={1} min={20} max={90} unit="g" onchange={(freddo) => app.saveSettings({ freddo })} />
+        {#if kind === 'cappuccino'}<Stepper row label={t.freddo.milk} value={milkMl} step={10} min={30} max={200} unit="ml" onchange={(milk) => app.saveSettings({ milk })} />{/if}
+        <Recommended coffee={recipe.dose} out={recipe.yield} unit="g" ratio={FREDDO_RATIO} onreset={app.freddo === freddoYield(app.dose) ? undefined : () => app.saveSettings({ freddo: undefined })} />
+      {/if}
+    </Counter>
     <button class="btn primary go" onclick={() => (index = 0)}>{frappe ? t.freddo.frappeStart : t.freddo.start}</button>
   {:else}
     <Guided {steps} bind:index {timer} ontimed={timed} onclose={() => (index = -1)} />
@@ -163,7 +157,6 @@
 </Stage>
 
 <style>
-  .pick { display: grid; gap: 0.5rem; padding-block: 0.4rem 0.6rem; }
-  .small { flex-wrap: nowrap; }
-  .small label { padding-inline: 0.3rem; font-size: 0.92rem; min-height: 2.75rem; }
+  fieldset { flex-wrap: nowrap; padding-block: 0.4rem 0.6rem; }
+  fieldset label { padding-inline: 0.3rem; font-size: 0.92rem; min-height: 2.75rem; }
 </style>
