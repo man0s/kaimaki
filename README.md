@@ -53,14 +53,14 @@ The name is the foam on a Greek coffee. A good one means it was made with care.
 
 ## Install
 
-Kaimaki is a web app, so there is nothing to download. Open **[man0s.github.io/kaimaki](https://man0s.github.io/kaimaki/)** and:
+**On the web** there is nothing to download. Open **[man0s.github.io/kaimaki](https://man0s.github.io/kaimaki/)** and:
 
 - **Android, Windows, Mac, Linux (Chrome or Edge):** *Setup › Install Kaimaki*
 - **iPhone and iPad (Safari):** *Share › Add to Home Screen*
 
 Your journal is stored in the browser. *Setup › Save a backup* writes it to a file, together with your grinders and settings.
 
-An Android app is planned.
+**The Android app** is native, about 3 MB, and needs Android 8 or newer. It asks for no permission to read anything on your phone and keeps the journal on it. The backup file is the same as on the web, so your shots can move between the two. Until the first release you can build it yourself, see [below](#the-android-app).
 
 ## How the advice works
 
@@ -87,6 +87,27 @@ npm run build
 | `src/gl` | The scenes. Each is one WebGL2 fragment shader, ray-marched, with no 3D library and no image files. |
 | `src/i18n` | The words. A language is one file, and the type checker lists anything missing. |
 | `src/ui` | Svelte 5 components. |
+
+### The Android app
+
+<img src="docs/screens/android-pour.webp" width="24%" alt="An espresso running in the Android app"> <img src="docs/screens/android-taste.webp" width="24%" alt="The taste map in the Android app"> <img src="docs/screens/android-freddo.webp" width="24%" alt="A freddo espresso in the Android app"> <img src="docs/screens/android-beans.webp" width="24%" alt="Beans and progress in the Android app">
+
+```sh
+cd android
+./gradlew :app:installDebug             # on a phone or an emulator
+./gradlew spotlessApply                 # format
+./gradlew :domain:test :app:testDebugUnitTest
+./gradlew :app:connectedDebugAndroidTest   # clicks through the app
+```
+
+| Module | What is in it |
+|---|---|
+| `:domain` | The coffee logic in plain Kotlin. It has to give the same answers as the web app for everything in `vectors/`. |
+| `:scenes` | A small OpenGL ES 3 engine that draws the shaders from `src/gl`. They are not copied into the module, so both apps always look the same. |
+| `:app` | Jetpack Compose. One view model per screen, one immutable state, one repository that owns the journal. |
+| `:baselineprofile` | Records what runs at startup, so Android can compile it ahead of time. |
+
+The words come from `src/i18n` too: run `node tools/android-strings.mjs` after changing them.
 
 **Adding a language:** copy `src/i18n/en.ts`, translate it, and add it to `src/lib/i18n.svelte.ts`.
 

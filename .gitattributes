@@ -1,0 +1,4 @@
+android/app/src/release/generated/** linguist-generated
+android/app/src/main/res/values*/strings.xml linguist-generated
+android/gradlew text eol=lf
+*.jar binary

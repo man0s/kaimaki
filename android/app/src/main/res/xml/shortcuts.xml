@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:icon="@drawable/shortcut_espresso"
+        android:shortcutId="espresso"
+        android:shortcutShortLabel="@string/drinks_espresso">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="kaimaki:espresso"
+            android:targetClass="io.github.man0s.kaimaki.MainActivity"
+            android:targetPackage="io.github.man0s.kaimaki" />
+    </shortcut>
+    <shortcut
+        android:icon="@drawable/shortcut_freddo"
+        android:shortcutId="freddo"
+        android:shortcutShortLabel="@string/drinks_freddo">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="kaimaki:freddo"
+            android:targetClass="io.github.man0s.kaimaki.MainActivity"
+            android:targetPackage="io.github.man0s.kaimaki" />
+    </shortcut>
+    <shortcut
+        android:icon="@drawable/shortcut_greek"
+        android:shortcutId="greek"
+        android:shortcutShortLabel="@string/drinks_greek">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="kaimaki:greek"
+            android:targetClass="io.github.man0s.kaimaki.MainActivity"
+            android:targetPackage="io.github.man0s.kaimaki" />
+    </shortcut>
+</shortcuts>

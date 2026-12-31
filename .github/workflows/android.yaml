@@ -1,0 +1,49 @@
+name: Android
+
+# Checks the Android app when it, or something it shares with the web app, changes.
+on:
+  push:
+    branches: [main]
+    paths: &paths
+      - android/**
+      - src/gl/**
+      - src/sound/**
+      - src/i18n/**
+      - vectors/**
+      - tools/android-strings.mjs
+      - .github/workflows/android.yaml
+  pull_request:
+    paths: *paths
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: The words are the same as on the web
+        run: node tools/android-strings.mjs && git diff --exit-code android/app/src/main/res
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v6
+      - name: Format, test, lint and build
+        working-directory: android
+        run: ./gradlew spotlessCheck :domain:test :app:testDebugUnitTest :app:lintRelease :app:assembleDebug :app:assembleRelease
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: reports
+          path: android/*/build/reports/
+          if-no-files-found: ignore
