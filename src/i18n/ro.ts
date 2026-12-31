@@ -30,7 +30,7 @@ export const ro: Messages = {
     openRecipe: 'Schimbă rețeta', closeRecipe: 'Închide rețeta',
     keepRatio: (ratio) => `Păstrează raportul, acum 1 : ${ratio}`,
     expected: (seconds) => `La măcinarea asta durează de obicei cam ${seconds} s`,
-    start: 'Pornește odată cu pompa', already: 'Am făcut deja un espresso',
+    start: 'Pornește odată cu pompa', last: 'Ultimul espresso', already: 'Am făcut deja un espresso',
     faster: (seconds) => `Ultimele două au curs cu vreo ${seconds} s mai repede. Așa se întâmplă când boabele îmbătrânesc.`, grindAt: (grind) => `Macină la ${grind}`,
     back: 'Înapoi la rețeta mea',
   },
@@ -202,7 +202,7 @@ export const ro: Messages = {
   freddo: {
     recommended: 'Recomandat', kind: 'Fel', espresso: 'Espresso', cappuccino: 'Cappuccino', frappe: 'Frappé', frappeStart: 'Fă un frappé', instant: 'Cafea instant', start: 'Fă un freddo', milk: 'Lapte', ice: 'Gheață', full: 'Pahar plin',
     steps: {
-      pull: ['Fă un dublu', 'Doza și măcinarea de obicei, dar lasă să curgă mai mult în paharul de freddo. Espressoul intră în jurnal.'],
+      pull: ['Fă un dublu', 'Măcinarea de obicei, dar lasă să curgă mai mult în paharul de freddo. Espressoul intră în jurnal.'],
       sugar: ['Acum zahărul', 'Se topește în cafea fierbinte, nu în cafea rece.'],
       shake: ['Spumează cu gheață', 'Două sau trei cuburi în pahar, apoi spumatorul 10–15 secunde, până e rece și gros.'],
       strain: ['Strecoară peste gheață nouă', 'Umple paharul cu cuburi noi și toarnă prin sită. Gheața pe jumătate topită rămâne înăuntru și nu o subțiază.'],

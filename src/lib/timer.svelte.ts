@@ -20,11 +20,12 @@ export class Timer {
     tick();
   }
 
-  stop() {
+  /** `quiet` when something else already says it is over: a second vibration would cut off the first. */
+  stop(quiet = false) {
     if (!this.running) return;
     this.elapsed = (performance.now() - this.#start) / 1000;
     this.cancel();
-    navigator.vibrate?.([15, 40, 15]);
+    if (!quiet) navigator.vibrate?.([15, 40, 15]);
   }
 
   cancel() {

@@ -25,7 +25,7 @@ export const vi: Messages = {
     openRecipe: 'Đổi công thức', closeRecipe: 'Đóng công thức',
     keepRatio: (ratio) => `Giữ tỷ lệ, hiện là 1 : ${ratio}`,
     expected: (seconds) => `Với cỡ xay này thường mất khoảng ${seconds} giây`,
-    start: 'Bắt đầu cùng máy bơm', already: 'Tôi đã pha xong',
+    start: 'Bắt đầu cùng máy bơm', last: 'Lần pha trước', already: 'Tôi đã pha xong',
     faster: (seconds) => `Hai lần gần nhất nhanh hơn khoảng ${seconds} giây. Hạt cũ dần thì sẽ như vậy.`, grindAt: (grind) => `Xay ở ${grind}`,
     back: 'Về công thức đã chỉnh của tôi',
   },
@@ -197,7 +197,7 @@ export const vi: Messages = {
   freddo: {
     recommended: 'Nên dùng', kind: 'Loại', espresso: 'Espresso', cappuccino: 'Cappuccino', frappe: 'Frappé', frappeStart: 'Làm frappé', instant: 'Cà phê hòa tan', start: 'Làm freddo', milk: 'Sữa', ice: 'Đá', full: 'Ly đầy',
     steps: {
-      pull: ['Pha một shot đôi', 'Liều và cỡ xay như thường, nhưng để chảy nhiều hơn vào ca freddo. Lần pha sẽ vào nhật ký của bạn.'],
+      pull: ['Pha một shot đôi', 'Cỡ xay như thường, nhưng để chảy nhiều hơn vào ca freddo. Lần pha sẽ vào nhật ký của bạn.'],
       sugar: ['Cho đường ngay', 'Đường tan trong cà phê nóng, không tan trong cà phê lạnh.'],
       shake: ['Đánh bọt với đá', 'Hai hoặc ba viên đá trong ca, rồi đánh 10 đến 15 giây, đến khi lạnh và sánh.'],
       strain: ['Lọc lên đá mới', 'Cho đá mới vào đầy ly và rót qua lưới lọc. Đá tan dở ở lại trong ca và không làm loãng.'],

@@ -14,6 +14,8 @@ export interface Settings {
   palate?: number;
   /** Seconds of pre-infusion */
   pre?: number;
+  /** Grams of coffee for a freddo, when not the same as for an espresso */
+  freddoDose?: number;
   /** Grams of espresso for a freddo */
   freddo?: number;
   /** Millilitres of cold milk on a freddo cappuccino */

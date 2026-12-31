@@ -25,7 +25,7 @@ export const tr: Messages = {
     openRecipe: 'Tarifi değiştir', closeRecipe: 'Tarifi kapat',
     keepRatio: (ratio) => `Oranı koru, şu an 1 : ${ratio}`,
     expected: (seconds) => `Bu öğütmede kahvelerin genelde yaklaşık ${seconds} sn sürüyor`,
-    start: 'Pompayla birlikte başlat', already: 'Kahvemi zaten çektim',
+    start: 'Pompayla birlikte başlat', last: 'Son kahve', already: 'Kahvemi zaten çektim',
     faster: (seconds) => `Son iki kahven yaklaşık ${seconds} sn daha hızlı aktı. Çekirdek yaşlandıkça olur.`, grindAt: (grind) => `Öğütmeyi ${grind} yap`,
     back: 'Ayarladığım tarife dön',
   },
@@ -197,7 +197,7 @@ export const tr: Messages = {
   freddo: {
     recommended: 'Önerilen', kind: 'Tür', espresso: 'Espresso', cappuccino: 'Cappuccino', frappe: 'Frappé', frappeStart: 'Frappé yap', instant: 'Hazır kahve', start: 'Freddo yap', milk: 'Süt', ice: 'Buz', full: 'Dolu bardak',
     steps: {
-      pull: ['Bir double çek', 'Her zamanki doz ve öğütme, ama freddo kabına daha çok aksın. Kahve günlüğüne kaydedilir.'],
+      pull: ['Bir double çek', 'Her zamanki öğütme, ama freddo kabına daha çok aksın. Kahve günlüğüne kaydedilir.'],
       sugar: ['Şeker şimdi', 'Sıcak kahvede erir, soğukta erimez.'],
       shake: ['Buzla köpürt', 'Kaba iki üç küp buz at, soğuyup koyulaşana kadar 10–15 saniye köpürt.'],
       strain: ['Taze buzun üzerine süz', 'Bardağı yeni buzla doldur, kabın süzgecinden dök. Yarı erimiş buz geride kalır ve kahveyi sulandırmaz.'],

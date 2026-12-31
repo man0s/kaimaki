@@ -27,7 +27,7 @@ export const pt: Messages = {
     openRecipe: 'Mudar a receita', closeRecipe: 'Fechar a receita',
     keepRatio: (ratio) => `Manter a proporção, agora 1 : ${ratio}`,
     expected: (seconds) => `Com esta moagem os teus cafés demoram cerca de ${seconds} s`,
-    start: 'Começar com a bomba', already: 'Já tirei o café',
+    start: 'Começar com a bomba', last: 'Último café', already: 'Já tirei o café',
     faster: (seconds) => `Os teus dois últimos cafés saíram cerca de ${seconds} s mais depressa. É normal quando o café envelhece.`, grindAt: (grind) => `Mói a ${grind}`,
     back: 'Voltar à minha receita afinada',
   },
@@ -199,7 +199,7 @@ export const pt: Messages = {
   freddo: {
     recommended: 'Recomendado', kind: 'Tipo', espresso: 'Espresso', cappuccino: 'Cappuccino', frappe: 'Frappé', frappeStart: 'Fazer um frappé', instant: 'Café solúvel', start: 'Fazer um freddo', milk: 'Leite', ice: 'Gelo', full: 'Copo cheio',
     steps: {
-      pull: ['Tira um duplo', 'A dose e a moagem do costume, mas deixa cair mais no copo do freddo. O café vai para o teu diário.'],
+      pull: ['Tira um duplo', 'A moagem do costume, mas deixa cair mais no copo do freddo. O café vai para o teu diário.'],
       sugar: ['O açúcar é agora', 'Dissolve-se em café quente, no frio não.'],
       shake: ['Bate-o com gelo', 'Dois ou três cubos no copo e depois o batedor 10 a 15 segundos, até ficar frio e espesso.'],
       strain: ['Coa sobre gelo novo', 'Enche o copo com cubos novos e verte pelo coador. O gelo meio derretido fica para trás e não o agua.'],

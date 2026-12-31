@@ -29,7 +29,7 @@ export const pl: Messages = {
     openRecipe: 'Zmień przepis', closeRecipe: 'Zamknij przepis',
     keepRatio: (ratio) => `Zachowaj proporcję, teraz 1 : ${ratio}`,
     expected: (seconds) => `Przy tym mieleniu zwykle trwa to około ${seconds} s`,
-    start: 'Start razem z pompą', already: 'Espresso już gotowe',
+    start: 'Start razem z pompą', last: 'Ostatnie espresso', already: 'Espresso już gotowe',
     faster: (seconds) => `Dwa ostatnie espresso były szybsze o około ${seconds} s. Tak bywa, gdy ziarna się starzeją.`, grindAt: (grind) => `Miel na ${grind}`,
     back: 'Wróć do mojego przepisu',
   },
@@ -201,7 +201,7 @@ export const pl: Messages = {
   freddo: {
     recommended: 'Zalecane', kind: 'Rodzaj', espresso: 'Espresso', cappuccino: 'Cappuccino', frappe: 'Frappé', frappeStart: 'Zrób frappé', instant: 'Rozpuszczalna', start: 'Zrób freddo', milk: 'Mleko', ice: 'Lód', full: 'Pełna szklanka',
     steps: {
-      pull: ['Zrób podwójne', 'Dawka i mielenie jak zawsze, ale niech do kubka freddo spłynie więcej. Espresso trafi do dziennika.'],
+      pull: ['Zrób podwójne', 'Mielenie jak zawsze, ale niech do kubka freddo spłynie więcej. Espresso trafi do dziennika.'],
       sugar: ['Teraz cukier', 'W gorącej kawie się rozpuści, w zimnej nie.'],
       shake: ['Spień z lodem', 'Dwie lub trzy kostki do kubka i spieniacz na 10–15 sekund, aż będzie zimne i gęste.'],
       strain: ['Przecedź na świeży lód', 'Napełnij szklankę nowymi kostkami i lej przez sitko kubka. Nadtopiony lód zostanie w środku i nie rozwodni kawy.'],

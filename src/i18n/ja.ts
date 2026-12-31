@@ -25,7 +25,7 @@ export const ja: Messages = {
     openRecipe: 'レシピを変える', closeRecipe: 'レシピを閉じる',
     keepRatio: (ratio) => `比率を保つ（今は 1 : ${ratio}）`,
     expected: (seconds) => `この挽き目ではいつも約${seconds}秒です`,
-    start: 'ポンプと同時にスタート', already: 'もう抽出しました',
+    start: 'ポンプと同時にスタート', last: '前回', already: 'もう抽出しました',
     faster: (seconds) => `直近の2杯は約${seconds}秒速くなっています。豆が古くなるとよくあることです。`, grindAt: (grind) => `挽き目を${grind}に`,
     back: '決めたレシピに戻す',
   },
@@ -197,7 +197,7 @@ export const ja: Messages = {
   freddo: {
     recommended: 'おすすめ', kind: '種類', espresso: 'エスプレッソ', cappuccino: 'カプチーノ', frappe: 'フラッペ', frappeStart: 'フラッペを作る', instant: 'インスタント', start: 'フレッドを作る', milk: 'ミルク', ice: '氷', full: '満杯',
     steps: {
-      pull: ['ダブルを淹れる', '粉量と挽き目はいつも通りで、フレッド用カップに多めに落とします。この1杯は記録されます。'],
+      pull: ['ダブルを淹れる', '挽き目はいつも通りで、フレッド用カップに多めに落とします。この1杯は記録されます。'],
       sugar: ['砂糖は今', '熱いコーヒーには溶けますが、冷たいと溶けません。'],
       shake: ['氷と一緒に泡立てる', 'カップに氷を2、3個入れ、冷たくとろっとするまで10〜15秒泡立てます。'],
       strain: ['新しい氷の上に注ぐ', 'グラスに新しい氷を入れ、カップのこし口から注ぎます。溶けかけの氷は残るので薄まりません。'],

@@ -156,7 +156,7 @@ describe('several grinders', () => {
     expect(parseBackup(JSON.stringify({ ...file, settings })).settings).toEqual(settings);
     expect(parseBackup(JSON.stringify(file)).settings).toBeUndefined();
     const usual = { freddo: 'cappuccino', freddoSugar: 'sweet', cups: 2, greekSugar: 'none' };
-    expect(parseBackup(JSON.stringify({ ...file, settings: { ...settings, usual } })).settings?.usual).toEqual(usual);
+    expect(parseBackup(JSON.stringify({ ...file, settings: { ...settings, usual, freddoDose: 20 } })).settings).toMatchObject({ usual, freddoDose: 20 });
     expect(() => parseBackup(JSON.stringify({ ...file, settings: { ...settings, usual: { cups: 9 } } }))).toThrow('damaged');
     expect(() => parseBackup(JSON.stringify({ ...file, settings: { ...settings, grinderId: 'gone' } }))).toThrow('damaged');
   });

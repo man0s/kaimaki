@@ -25,7 +25,7 @@ export const ko: Messages = {
     openRecipe: '레시피 바꾸기', closeRecipe: '레시피 닫기',
     keepRatio: (ratio) => `비율 유지, 현재 1 : ${ratio}`,
     expected: (seconds) => `이 분쇄도에서는 보통 약 ${seconds}초 걸려요`,
-    start: '펌프와 함께 시작', already: '이미 추출했어요',
+    start: '펌프와 함께 시작', last: '지난 샷', already: '이미 추출했어요',
     faster: (seconds) => `최근 두 샷이 약 ${seconds}초 빨라졌어요. 원두가 오래되면 그래요.`, grindAt: (grind) => `${grind}로 분쇄하기`,
     back: '맞춰 둔 레시피로 돌아가기',
   },
@@ -197,7 +197,7 @@ export const ko: Messages = {
   freddo: {
     recommended: '추천', kind: '종류', espresso: '에스프레소', cappuccino: '카푸치노', frappe: '프라페', frappeStart: '프라페 만들기', instant: '인스턴트 커피', start: '프레도 만들기', milk: '우유', ice: '얼음', full: '가득',
     steps: {
-      pull: ['더블 샷 추출', '원두량과 분쇄도는 평소대로, 프레도 컵에 더 많이 받으세요. 샷은 기록에 저장돼요.'],
+      pull: ['더블 샷 추출', '분쇄도는 평소대로, 프레도 컵에 더 많이 받으세요. 샷은 기록에 저장돼요.'],
       sugar: ['설탕은 지금', '뜨거운 커피에는 녹지만 차가운 커피에는 안 녹아요.'],
       shake: ['얼음과 함께 거품 내기', '컵에 얼음 두세 개를 넣고 10~15초, 차갑고 걸쭉해질 때까지 거품기를 돌리세요.'],
       strain: ['새 얼음 위에 걸러 붓기', '잔에 새 얼음을 채우고 컵의 거름망으로 부으세요. 반쯤 녹은 얼음이 남아서 묽어지지 않아요.'],

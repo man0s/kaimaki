@@ -3,13 +3,13 @@
     title: string;
     text: string;
     /** up: a clock you stop. down: a countdown that moves on by itself. */
-    clock?: { kind: 'up'; note: string; stop: string; at?: string; start: string; soon?: number; soonNote?: string } | { kind: 'down'; seconds: number; start: string };
+    clock?: { kind: 'up'; note: string; stop: string; at?: string; start: string; soon?: number; soonNote?: string; /** Only a vibration when it is soon, no bell */ silent?: boolean } | { kind: 'down'; seconds: number; start: string };
   }
 </script>
 
 <script lang="ts">
   import { onDestroy } from 'svelte';
-  import { allowSound, chime } from '../lib/chime';
+  import { allowSound, buzz, chime } from '../lib/chime';
   import { clock } from '../lib/describe';
   import { i18n } from '../lib/i18n.svelte';
   import { app } from '../lib/store.svelte';
@@ -33,19 +33,21 @@
   $effect(() => {
     if (timer.running && step.clock?.kind === 'down' && left <= 0) {
       chime(2);
-      finish();
+      finish(true);
     }
   });
   $effect(() => {
-    if (timer.running && soon) chime(1);
+    if (!timer.running || !soon) return;
+    if (step.clock?.kind === 'up' && step.clock.silent) buzz();
+    else chime(1);
   });
 
   function start() {
     allowSound();
     timer.start();
   }
-  function finish() {
-    timer.stop();
+  function finish(quiet = false) {
+    timer.stop(quiet);
     ontimed?.(timer.elapsed);
     index += 1;
   }
@@ -57,9 +59,9 @@
   <p>{step.text}</p>
 </div>
 {#if timer.running && step.clock?.kind === 'up'}
-  <Running {timer} time={clock(timer.elapsed)} note={soon ? step.clock.soonNote! : step.clock.note} urgent={soon} stop={step.clock.stop} at={step.clock.at} onstop={finish} />
+  <Running {timer} time={clock(timer.elapsed)} note={soon ? step.clock.soonNote! : step.clock.note} urgent={soon} stop={step.clock.stop} at={step.clock.at} onstop={() => finish()} />
 {:else if timer.running}
-  <Running {timer} time={clock(Math.max(0, Math.ceil(left)))} note="" stop={t.done} onstop={finish} />
+  <Running {timer} time={clock(Math.max(0, Math.ceil(left)))} note="" stop={t.done} onstop={() => finish()} />
 {:else}
   {#if step.clock}<button class="btn primary go" onclick={start}>{step.clock.start}</button>
   {:else}<button class="btn primary go" onclick={() => (last ? onclose() : (index += 1))}>{last ? t.done : t.next}</button>{/if}

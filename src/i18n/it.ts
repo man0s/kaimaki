@@ -27,7 +27,7 @@ export const it: Messages = {
     openRecipe: 'Cambia la ricetta', closeRecipe: 'Chiudi la ricetta',
     keepRatio: (ratio) => `Mantieni il rapporto, ora 1 : ${ratio}`,
     expected: (seconds) => `Con questa macinatura di solito ci vogliono circa ${seconds} s`,
-    start: 'Avvia con la pompa', already: 'L’ho già estratto',
+    start: 'Avvia con la pompa', last: 'Ultimo caffè', already: 'L’ho già estratto',
     faster: (seconds) => `Gli ultimi due sono usciti circa ${seconds} s più in fretta. Succede quando il caffè invecchia.`, grindAt: (grind) => `Macina a ${grind}`,
     back: 'Torna alla mia ricetta',
   },
@@ -199,7 +199,7 @@ export const it: Messages = {
   freddo: {
     recommended: 'Consigliato', kind: 'Tipo', espresso: 'Espresso', cappuccino: 'Cappuccino', frappe: 'Frappé', frappeStart: 'Fai un frappé', instant: 'Solubile', start: 'Fai un freddo', milk: 'Latte', ice: 'Ghiaccio', full: 'Bicchiere pieno',
     steps: {
-      pull: ['Fai un doppio', 'Dose e macinatura di sempre, ma lascia scorrere di più nel bicchiere del freddo. Il caffè va nel tuo diario.'],
+      pull: ['Fai un doppio', 'Macinatura di sempre, ma lascia scorrere di più nel bicchiere del freddo. Il caffè va nel tuo diario.'],
       sugar: ['Lo zucchero va adesso', 'Nel caffè caldo si scioglie, in quello freddo no.'],
       shake: ['Montalo con il ghiaccio', 'Due o tre cubetti, poi il frullino per 10–15 secondi, finché è freddo e denso.'],
       strain: ['Filtra su ghiaccio nuovo', 'Riempi il bicchiere di cubetti nuovi e versa attraverso il colino. Il ghiaccio mezzo sciolto resta dentro e non lo annacqua.'],

@@ -47,7 +47,7 @@ const isUsual = (v: unknown) =>
 const isSettings = (v: unknown): v is Settings =>
   obj(v) && Array.isArray(v.grinders) && v.grinders.every(isGrinder) && v.grinders.some((g) => g.id === v.grinderId) &&
   typeof v.hasTemp === 'boolean' && num(v.dose) && v.dose > 0 && (v.activeBeanId === null || typeof v.activeBeanId === 'string') &&
-  numbers(v.rises) && maybe(v.palate) && maybe(v.pre) && maybe(v.freddo) && maybe(v.milk) && (v.greek === undefined || (obj(v.greek) && num(v.greek.water) && num(v.greek.coffee))) && isUsual(v.usual) && maybe(v.backupAt);
+  numbers(v.rises) && maybe(v.palate) && maybe(v.pre) && maybe(v.freddo) && maybe(v.freddoDose) && maybe(v.milk) && (v.greek === undefined || (obj(v.greek) && num(v.greek.water) && num(v.greek.coffee))) && isUsual(v.usual) && maybe(v.backupAt);
 
 /** Reads a backup file, or throws without touching anything when it is not one. */
 export function parseBackup(text: string): Backup {

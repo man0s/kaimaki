@@ -27,7 +27,7 @@ export const es: Messages = {
     openRecipe: 'Cambiar la receta', closeRecipe: 'Cerrar la receta',
     keepRatio: (ratio) => `Mantener la proporción, ahora 1 : ${ratio}`,
     expected: (seconds) => `Con esta molienda tus cafés suelen tardar unos ${seconds} s`,
-    start: 'Empezar con la bomba', already: 'Ya lo he hecho',
+    start: 'Empezar con la bomba', last: 'Último café', already: 'Ya lo he hecho',
     faster: (seconds) => `Tus dos últimos cafés salieron unos ${seconds} s más rápido. Es normal cuando el café envejece.`, grindAt: (grind) => `Muele a ${grind}`,
     back: 'Volver a mi receta ajustada',
   },
@@ -199,7 +199,7 @@ export const es: Messages = {
   freddo: {
     recommended: 'Recomendado', kind: 'Tipo', espresso: 'Espresso', cappuccino: 'Cappuccino', frappe: 'Frappé', frappeStart: 'Hacer un frappé', instant: 'Soluble', start: 'Hacer un freddo', milk: 'Leche', ice: 'Hielo', full: 'Vaso lleno',
     steps: {
-      pull: ['Haz uno doble', 'Tu dosis y molienda de siempre, pero deja caer más en el vaso del freddo. El café va a tu diario.'],
+      pull: ['Haz uno doble', 'Tu molienda de siempre, pero deja caer más en el vaso del freddo. El café va a tu diario.'],
       sugar: ['El azúcar va ahora', 'Se disuelve en café caliente, en frío no.'],
       shake: ['Espúmalo con hielo', 'Dos o tres cubitos y el espumador de 10 a 15 segundos, hasta que esté frío y espeso.'],
       strain: ['Cuélalo sobre hielo nuevo', 'Llena el vaso con cubitos nuevos y sirve a través del colador. El hielo medio derretido se queda dentro y no lo agua.'],

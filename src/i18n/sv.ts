@@ -27,7 +27,7 @@ export const sv: Messages = {
     openRecipe: 'Ändra receptet', closeRecipe: 'Stäng receptet',
     keepRatio: (ratio) => `Behåll förhållandet, nu 1 : ${ratio}`,
     expected: (seconds) => `Med den här malningen tar det oftast ungefär ${seconds} s`,
-    start: 'Starta med pumpen', already: 'Jag har redan bryggt',
+    start: 'Starta med pumpen', last: 'Senaste shot', already: 'Jag har redan bryggt',
     faster: (seconds) => `Dina två senaste gick ungefär ${seconds} s snabbare. Så blir det när bönorna åldras.`, grindAt: (grind) => `Mal på ${grind}`,
     back: 'Tillbaka till mitt inställda recept',
   },
@@ -199,7 +199,7 @@ export const sv: Messages = {
   freddo: {
     recommended: 'Rekommenderat', kind: 'Sort', espresso: 'Espresso', cappuccino: 'Cappuccino', frappe: 'Frappé', frappeStart: 'Gör en frappé', instant: 'Snabbkaffe', start: 'Gör en freddo', milk: 'Mjölk', ice: 'Is', full: 'Fullt glas',
     steps: {
-      pull: ['Gör en dubbel', 'Din vanliga dos och malning, men låt mer rinna ner i freddokoppen. Den sparas i din dagbok.'],
+      pull: ['Gör en dubbel', 'Din vanliga malning, men låt mer rinna ner i freddokoppen. Den sparas i din dagbok.'],
       sugar: ['Nu ska sockret i', 'Det löser sig i varmt kaffe, inte i kallt.'],
       shake: ['Skumma med is', 'Två eller tre kuber i koppen, sedan skumvispen i 10 till 15 sekunder, tills det är kallt och tjockt.'],
       strain: ['Sila över färsk is', 'Fyll glaset med nya kuber och häll genom koppens sil. Den halvsmälta isen stannar kvar och späder inte ut.'],

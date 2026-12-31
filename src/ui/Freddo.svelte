@@ -25,9 +25,9 @@
   let open = $state(false);
 
   const SOAK = 5; // seconds before the first drops fall
-  // Your dose and grind, but more in the cup, which also takes longer.
+  // Your grind, but more in the cup, which also takes longer.
   const espresso = $derived(app.bean?.next ?? { dose: app.dose, yield: app.dose * 2, grind: null, temp: null });
-  const recipe = $derived({ ...espresso, yield: app.freddo });
+  const recipe = $derived({ ...espresso, dose: app.freddoDose, yield: app.freddo });
   const milkMl = $derived(app.settings.milk ?? FREDDO_MILK);
   const usual = $derived(ROASTS[app.bean?.roast ?? 'medium'].time.map((s) => timeFor(s, espresso.yield, recipe.yield, SOAK) + app.pre) as [number, number]);
   const ids = $derived(freddoSteps(kind, sweetness));
@@ -47,7 +47,7 @@
         title: id === 'enjoy' ? `Freddo ${kind}` : id === 'sugar' ? `${title}: ${t.spoons(sugar)}` : title,
         text: id === 'pull' ? `${t.beans.shot(recipe.dose, recipe.yield, Math.round((usual[0] + usual[1]) / 2))}. ${text}` : id === 'mix' ? `${t.spoons(FRAPPE_COFFEE).replace(/\.$/, '')}${sugar ? ` + ${t.spoons(sugar).replace(/\.$/, '')} (${t.sugar.label.toLowerCase()})` : ''}. ${text}` : text.replace('{milk}', String(milkMl)),
         clock:
-          id === 'pull' ? { kind: 'up', note: t.brew.usually(...usual), stop: t.brew.stop, at: t.brew.at(recipe.yield), start: t.freddo.startShot }
+          id === 'pull' ? { kind: 'up', note: t.brew.usually(...usual), stop: t.brew.stop, at: t.brew.at(recipe.yield), start: t.freddo.startShot, soon: usual[0], soonNote: t.brew.usually(...usual), silent: true }
           : id === 'shake' || id === 'milk' || id === 'froth' ? { kind: 'down', seconds: FREDDO_TIME[id], start: t.freddo.startTimer }
           : undefined,
       };
@@ -139,9 +139,10 @@
         {#each SWEETNESS as s (s)}<label><input type="radio" name="sweetness" value={s} checked={sweetness === s} onchange={() => app.saveUsual({ freddoSugar: s })} />{t.sugar[s]}</label>{/each}
       </fieldset>
       {#if !frappe}
+        <Stepper row label={t.coffeeIn} value={recipe.dose} step={0.5} min={5} max={30} unit="g" onchange={(v) => app.saveSettings({ freddoDose: v === app.dose ? undefined : v })} />
         <Stepper row label={t.espressoOut} value={app.freddo} step={1} min={20} max={90} unit="g" onchange={(freddo) => app.saveSettings({ freddo })} />
         {#if kind === 'cappuccino'}<Stepper row label={t.freddo.milk} value={milkMl} step={10} min={30} max={200} unit="ml" onchange={(milk) => app.saveSettings({ milk })} />{/if}
-        <Recommended coffee={recipe.dose} out={recipe.yield} unit="g" ratio={FREDDO_RATIO} onreset={app.freddo === freddoYield(app.dose) ? undefined : () => app.saveSettings({ freddo: undefined })} />
+        <Recommended coffee={recipe.dose} out={recipe.yield} unit="g" ratio={FREDDO_RATIO} onreset={app.freddo === freddoYield(app.dose) && recipe.dose === app.dose ? undefined : () => app.saveSettings({ freddo: undefined, freddoDose: undefined })} />
       {/if}
     </Counter>
     {#if !open}

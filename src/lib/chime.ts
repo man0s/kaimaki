@@ -53,6 +53,9 @@ export function machineSound(pre = 0): () => void {
   };
 }
 
+/** A light tap you feel through the phone. Android only: iPhones do not let web apps do this. */
+export const buzz = () => void navigator.vibrate?.([60, 80, 60]);
+
 /** Soft bell notes, for when both hands are busy. */
 export function chime(notes = 1) {
   navigator.vibrate?.(Array.from({ length: notes * 2 - 1 }, (_, i) => (i % 2 ? 90 : 160)));

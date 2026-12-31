@@ -5,7 +5,8 @@
   import type { Recipe } from '../core/types';
   import { Slosh, type Camera } from '../gl/bar';
   import { pourScene } from '../gl/pour';
-  import { allowSound, machineSound } from '../lib/chime';
+  import { allowSound, buzz, machineSound } from '../lib/chime';
+  import { tasteWords } from '../lib/describe';
   import { i18n } from '../lib/i18n.svelte';
   import { app } from '../lib/store.svelte';
   import { Timer } from '../lib/timer.svelte';
@@ -57,6 +58,15 @@
   const best = $derived(bean?.best?.grinderId === app.grinder.id ? bean.best : null);
   const strayed = $derived(best && next ? (Object.keys(next) as (keyof Recipe)[]).some((k) => next[k] !== best.recipe[k]) : false);
 
+  const last = $derived(bean ? app.shotsOf(bean.id).find((s) => !s.drink) : undefined);
+  const lastTaste = $derived(last?.flags.includes('both') ? t.flags.both : last?.taste ? tasteWords(last.taste) : '');
+
+  // Feel when the shot reaches its usual time, with your eyes on the cup.
+  const due = $derived(timer.running && timer.elapsed >= profile.time[0] + app.pre);
+  $effect(() => {
+    if (due) buzz();
+  });
+
   const set = (change: Partial<Recipe>) => bean && app.setNext(bean, { ...bean.next, ...change });
 
   function start() {
@@ -106,7 +116,7 @@
     {/snippet}
 
     {#if timer.running}
-      <Running {timer} note={t.brew.usually(profile.time[0] + app.pre, profile.time[1] + app.pre)} stop={t.brew.stop} at={t.brew.at(next.yield)} onstop={stop} />
+      <Running {timer} note={t.brew.usually(profile.time[0] + app.pre, profile.time[1] + app.pre)} stop={t.brew.stop} at={t.brew.at(next.yield)} urgent={due} onstop={stop} />
     {:else}
       <Counter bind:open {values} flow>
         <Stepper row label={t.coffeeIn} value={next.dose} step={0.5} min={5} max={30} unit="g" onchange={(dose) => app.setNext(bean, keepRatio ? scale(next, dose) : { ...next, dose })} />
@@ -141,6 +151,8 @@
         <button class="hint" onclick={() => app.brewAgain(bean, best.recipe, best.grinderId)}><b>{t.brew.back}</b></button>
       {:else if !open && app.remind}
         <a class="hint" href="#beans">{t.backup.remind(app.unsaved)}</a>
+      {:else if !open && last}
+        <a class="hint last" href="#beans"><span>{t.brew.last}: <bdi>{Math.round(last.time)} s</bdi>{#if lastTaste},&#32;<b>{lastTaste.toLocaleLowerCase(i18n.lang)}</b>{/if}</span></a>
       {/if}
       <button class="btn primary go" onclick={start}>{t.brew.start}</button>
       <button class="late" onclick={() => (reviewing = 28 + app.pre)}>{t.brew.already}</button>
@@ -160,6 +172,7 @@
   .add { display: flex; justify-content: space-between; align-items: center; padding-block: 0.35rem; font-weight: 600; }
   a.hint { color: inherit; }
   .hint { min-height: 2.75rem; padding: 0.3rem 0.5rem; border: 0; background: none; text-align: center; line-height: 1.35; }
+  .last { display: grid; place-items: center; padding-inline: 0; font-size: 0.95rem; text-decoration: none; }
   .hint b { color: var(--accent); }
   .keep { display: flex; gap: 0.6rem; align-items: center; min-height: 3rem; }
   .keep input { width: 1.25rem; height: 1.25rem; accent-color: var(--accent); }

@@ -27,7 +27,7 @@ export const fr: Messages = {
     openRecipe: 'Modifier la recette', closeRecipe: 'Fermer la recette',
     keepRatio: (ratio) => `Garder le ratio, ici 1 : ${ratio}`,
     expected: (seconds) => `À cette mouture, tes cafés prennent environ ${seconds} s`,
-    start: 'Démarrer avec la pompe', already: 'Mon café est déjà fait',
+    start: 'Démarrer avec la pompe', last: 'Dernier café', already: 'Mon café est déjà fait',
     faster: (seconds) => `Tes deux derniers cafés ont coulé environ ${seconds} s plus vite. C’est normal quand les grains vieillissent.`, grindAt: (grind) => `Moudre à ${grind}`,
     back: 'Revenir à ma recette réglée',
   },
@@ -199,7 +199,7 @@ export const fr: Messages = {
   freddo: {
     recommended: 'Conseillé', kind: 'Type', espresso: 'Espresso', cappuccino: 'Cappuccino', frappe: 'Frappé', frappeStart: 'Faire un frappé', instant: 'Café soluble', start: 'Faire un freddo', milk: 'Lait', ice: 'Glace', full: 'Verre plein',
     steps: {
-      pull: ['Fais un double', 'Dose et mouture habituelles, mais laisse couler plus dans le gobelet à freddo. Le café va dans ton journal.'],
+      pull: ['Fais un double', 'Mouture habituelle, mais laisse couler plus dans le gobelet à freddo. Le café va dans ton journal.'],
       sugar: ['Le sucre, c’est maintenant', 'Il fond dans le café chaud, pas dans le froid.'],
       shake: ['Mousse-le avec de la glace', 'Deux ou trois glaçons dans le gobelet, puis le mousseur pendant 10 à 15 secondes, jusqu’à ce qu’il soit froid et épais.'],
       strain: ['Filtre sur de la glace fraîche', 'Remplis le verre de glaçons neufs, puis verse à travers la passoire du gobelet. La glace à moitié fondue reste dedans et ne dilue rien.'],

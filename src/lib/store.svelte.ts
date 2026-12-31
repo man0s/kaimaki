@@ -51,7 +51,8 @@ class App {
   pre = $derived(this.settings.pre ?? 0);
   /** Grams of coffee for the next shot */
   dose = $derived(this.bean?.next.dose ?? this.settings.dose);
-  freddo = $derived(this.settings.freddo ?? freddoYield(this.dose));
+  freddoDose = $derived(this.settings.freddoDose ?? this.dose);
+  freddo = $derived(this.settings.freddo ?? freddoYield(this.freddoDose));
   unsaved = $derived(this.shots.filter((s) => s.at > (this.settings.backupAt ?? 0)).length);
   remind = $derived(this.stored && this.unsaved >= REMIND);
 
