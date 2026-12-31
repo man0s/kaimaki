@@ -6,7 +6,7 @@ import type { Flag, Roast } from '../core/types';
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
 export const en = {
-  tagline: 'espresso by taste',
+  tagline: 'Better espresso, less depresso',
   nav: { main: 'Main', brew: 'Brew', beans: 'Beans', guide: 'Guide', setup: 'Setup' },
   update: 'New version ready. Reload',
   notStored: 'This browser is not saving anything right now. Your shots will be gone when you close the page.',
