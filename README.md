@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/brand/banner.svg" width="640" alt="Kaimaki">
+<img src="docs/brand/banner.svg" width="400" alt="Kaimaki">
 
 ### Better espresso, less depresso.
 
@@ -16,6 +16,11 @@ Life is bitter enough. Your coffee doesn't have to be.
 <img src="public/screens/advice.png" width="24%" alt="Advice after a sour shot: let it run longer">
 <img src="public/screens/freddo.png" width="24%" alt="A freddo cappuccino with ice">
 <img src="public/screens/greek.png" width="24%" alt="Greek coffee rising in a copper briki">
+
+<img src="docs/screens/espresso-light.png" width="24%" alt="Light theme: a double espresso and its recipe">
+<img src="docs/screens/freddo-light.png" width="24%" alt="Light theme: a freddo espresso with its ratio">
+<img src="docs/screens/greek-light.png" width="24%" alt="Light theme: Greek coffee on the stove">
+<img src="docs/screens/guide-light.png" width="24%" alt="Light theme: a cup of coffee you can stir">
 
 </div>
 
