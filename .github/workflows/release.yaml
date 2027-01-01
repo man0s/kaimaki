@@ -1,6 +1,9 @@
 name: Release
 
-# Pushing a version tag, for example v1.0.0, publishes a GitHub release with the signed Android app.
+# release-please reads the commit messages on main and keeps a release pull request open:
+# "fix:" raises the patch version, "feat:" the minor one and "feat!:" the major one.
+# The pull request also raises versionCode by one. Merging it drafts a GitHub release, and this
+# workflow builds the signed app, attaches it and publishes the release with its tag.
 # The file name has no version, so releases/latest/download/kaimaki.apk is always the newest one.
 # The bundle for the Play Store and the R8 mapping stay with the workflow run.
 #
@@ -8,14 +11,52 @@ name: Release
 # KAIMAKI_KEY_PASSWORD. Without them the job fails rather than publishing an app that nobody can update.
 on:
   push:
-    tags: ["v*"]
+    branches: [main]
 
 permissions:
   contents: write
+  issues: write
+  pull-requests: write
+
+concurrency:
+  group: release
 
 jobs:
-  release:
+  prepare:
+    name: 🔖 Prepare the release
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      released: ${{ steps.release.outputs.release_created }}
+      tag: ${{ steps.release.outputs.tag_name }}
+    steps:
+      - name: 🔖 Update the release pull request, or draft the release
+        id: release
+        uses: googleapis/release-please-action@v5
+      - name: 📥 Checkout
+        if: steps.release.outputs.pr
+        uses: actions/checkout@v7
+      - name: 🔢 Raise versionCode by one in the pull request
+        if: steps.release.outputs.pr
+        env:
+          PR: ${{ steps.release.outputs.pr }}
+          GRADLE: android/app/build.gradle.kts
+        run: |
+          branch=$(jq -r .headBranchName <<< "$PR")
+          code=$(sed -nE 's/^ *versionCode = ([0-9]+).*/\1/p' "$GRADLE")
+          git fetch --depth 1 origin "$branch"
+          git checkout -B "$branch" FETCH_HEAD
+          sed -i -E "s/(versionCode = )[0-9]+/\1$((code + 1))/" "$GRADLE"
+          git diff --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "chore: raise versionCode to $((code + 1))"
+          git push origin "$branch"
+
+  android:
     name: 🚀 Build, sign and publish
+    needs: prepare
+    if: needs.prepare.outputs.released == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 40
     defaults:
@@ -24,10 +65,6 @@ jobs:
     steps:
       - name: 📥 Checkout
         uses: actions/checkout@v7
-      - name: 🏷️ Check the tag
-        run: |
-          grep -q "versionName = \"${GITHUB_REF_NAME#v}\"" app/build.gradle.kts \
-            || { echo "$GITHUB_REF_NAME does not match versionName in app/build.gradle.kts"; exit 1; }
       - name: ☕ Set up Java
         uses: actions/setup-java@v6
         with:
@@ -63,4 +100,7 @@ jobs:
       - name: 🚀 Publish the release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" "$RUNNER_TEMP"/dist/* --verify-tag --latest --generate-notes --title "Kaimaki ${GITHUB_REF_NAME#v}"
+          TAG: ${{ needs.prepare.outputs.tag }}
+        run: |
+          gh release upload "$TAG" "$RUNNER_TEMP"/dist/* --clobber
+          gh release edit "$TAG" --draft=false --latest --title "Kaimaki ${TAG#v}"
