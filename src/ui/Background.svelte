@@ -4,8 +4,8 @@
   import { isDark } from '../lib/theme.svelte';
 
   const draw = paint(shader, () => ({
-    base: isDark() ? [0.043, 0.106, 0.125] : [0.933, 0.949, 0.945],
-    warm: isDark() ? [0.055, 0.19, 0.21] : [0.82, 0.9, 0.9],
+    base: isDark() ? [0.118, 0.086, 0.067] : [0.933, 0.949, 0.945],
+    warm: isDark() ? [0.17, 0.125, 0.085] : [0.82, 0.9, 0.9],
   }), 0.35);
 </script>
 

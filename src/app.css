@@ -1,13 +1,13 @@
 :root {
-  /* Porcelain by day, Freddo by night */
+  /* Porcelain by day, Dark Roast by night */
   color-scheme: light dark;
-  --bg: light-dark(#eef2f1, #0b1b20);
-  --surface: light-dark(#ffffff, #162a30);
-  --line: light-dark(#c9d6d6, #2e474e);
-  --ink: light-dark(#14262b, #eef3f4);
-  --muted: light-dark(#495f66, #a7bdc2);
-  --accent: light-dark(#0b6e78, #ff9468);
-  --on-accent: light-dark(#ffffff, #14262b);
+  --bg: light-dark(#eef2f1, #1e1611);
+  --surface: light-dark(#ffffff, #2b211a);
+  --line: light-dark(#c9d6d6, #43342a);
+  --ink: light-dark(#14262b, #f2e7d3);
+  --muted: light-dark(#495f66, #b9a88f);
+  --accent: light-dark(#0b6e78, #e9c27a);
+  --on-accent: light-dark(#ffffff, #241a14);
   --leaf: light-dark(#1b8560, #5fd0a5);
   --glass: light-dark(#14262b14, #ffffff1f);
   --radius: 1.25rem;

@@ -575,9 +575,9 @@ class BackgroundScene : Scene(BACKGROUND, 0.35f) {
         u["warm"] = warm
     }
     private companion object {
-        val NIGHT = floatArrayOf(0.043f, 0.106f, 0.125f)
+        val NIGHT = floatArrayOf(0.118f, 0.086f, 0.067f)
         val DAY = floatArrayOf(0.933f, 0.949f, 0.945f)
-        val NIGHT_WARM = floatArrayOf(0.055f, 0.19f, 0.21f)
+        val NIGHT_WARM = floatArrayOf(0.17f, 0.125f, 0.085f)
         val DAY_WARM = floatArrayOf(0.82f, 0.9f, 0.9f)
     }
 }

@@ -1,6 +1,6 @@
 import { isDark } from '../lib/theme.svelte';
 
-const FREDDO = { deep: [0.043, 0.106, 0.125], glow: [0.05, 0.4, 0.44], accent: [1, 0.58, 0.41], day: 0 } as const;
+const FREDDO = { deep: [0.118, 0.086, 0.067], glow: [0.45, 0.28, 0.11], accent: [0.914, 0.761, 0.478], day: 0 } as const;
 const PORCELAIN = { deep: [0.933, 0.949, 0.945], glow: [0.812, 0.89, 0.886], accent: [0.043, 0.431, 0.471], day: 1 } as const;
 
 /** Colours for the scenes with the glass: a dark bar at night, white porcelain by day. */

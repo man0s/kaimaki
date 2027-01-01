@@ -29,8 +29,8 @@ export default defineConfig({
         description: 'Dial in your espresso by taste, one change at a time. Plus freddo and Greek coffee.',
         id: '/kaimaki/',
         display: 'standalone',
-        theme_color: '#0b1b20',
-        background_color: '#0b1b20',
+        theme_color: '#1e1611',
+        background_color: '#1e1611',
         categories: ['food', 'lifestyle'],
         shortcuts: [
           { name: 'Espresso', url: '#brew' },

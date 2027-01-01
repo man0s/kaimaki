@@ -49,9 +49,9 @@ class Light {
     companion object {
         /** Set by the theme */
         @Volatile var dark = false
-        private val DARK_DEEP = floatArrayOf(0.043f, 0.106f, 0.125f)
-        private val DARK_GLOW = floatArrayOf(0.05f, 0.4f, 0.44f)
-        private val DARK_ACCENT = floatArrayOf(1f, 0.58f, 0.41f)
+        private val DARK_DEEP = floatArrayOf(0.118f, 0.086f, 0.067f)
+        private val DARK_GLOW = floatArrayOf(0.45f, 0.28f, 0.11f)
+        private val DARK_ACCENT = floatArrayOf(0.914f, 0.761f, 0.478f)
         private val DAY_DEEP = floatArrayOf(0.933f, 0.949f, 0.945f)
         private val DAY_GLOW = floatArrayOf(0.812f, 0.89f, 0.886f)
         private val DAY_ACCENT = floatArrayOf(0.043f, 0.431f, 0.471f)

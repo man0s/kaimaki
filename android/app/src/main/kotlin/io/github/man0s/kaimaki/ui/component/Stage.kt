@@ -148,7 +148,7 @@ private fun Tray(modifier: Modifier, content: @Composable ColumnScope.() -> Unit
             modifier.fillMaxWidth().clip(
                 shape
             ).background(
-                if (dark) Color(0xD61B3239) else Color(0xD9FFFFFF)
+                if (dark) Color(0xD62B211A) else Color(0xD9FFFFFF)
             ).border(1.dp, Color.White.copy(alpha = if (dark) 0.08f else 0.6f), shape)
                 .verticalScroll(rememberScrollState()).animateContentSize(snappy()).padding(18.dp, 10.dp, 18.dp, 12.dp),
             content = content

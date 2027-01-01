@@ -27,7 +27,7 @@ class ThemeChoice {
   }
   /** Paints the browser and status bar to match. */
   colorBar() {
-    for (const meta of document.querySelectorAll<HTMLMetaElement>('meta[name=theme-color]')) meta.content = isDark() ? '#0b1b20' : '#eef2f1';
+    for (const meta of document.querySelectorAll<HTMLMetaElement>('meta[name=theme-color]')) meta.content = isDark() ? '#1e1611' : '#eef2f1';
   }
 }
 

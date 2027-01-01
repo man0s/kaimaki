@@ -42,7 +42,7 @@
   main.full { width: 100%; padding: 0; }
   nav {
     position: fixed; z-index: 1; bottom: calc(0.75rem + env(safe-area-inset-bottom)); left: 50%; translate: -50%; display: flex; padding: 0.3rem; border-radius: 99rem;
-    background: light-dark(#ffffffd9, #1b3239e6); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); box-shadow: 0 6px 24px #0002; transition: translate 0.5s; view-transition-name: nav;
+    background: light-dark(#ffffffd9, #342719e6); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); box-shadow: 0 6px 24px #0002; transition: translate 0.5s; view-transition-name: nav;
   }
   nav.away { translate: -50% 8rem; }
   a { display: grid; place-items: center; min-height: 2.75rem; padding-inline: clamp(0.7rem, 3.4vw, 1.1rem); font-size: clamp(0.9rem, 4vw, 1rem); white-space: nowrap; border-radius: 99rem; font-weight: 650; color: inherit; text-decoration: none; }

@@ -52,31 +52,31 @@ private val Porcelain = lightColorScheme(
     inverseOnSurface = Color(0xFFEEF2F1)
 )
 
-/** Freddo by night */
+/** Dark Roast by night */
 private val Freddo = darkColorScheme(
-    primary = Color(0xFFFF9468),
-    onPrimary = Color(0xFF14262B),
-    primaryContainer = Color(0xFFEEF3F4),
-    onPrimaryContainer = Color(0xFF0B1B20),
-    secondaryContainer = Color(0xFFEEF3F4),
-    onSecondaryContainer = Color(0xFF0B1B20),
+    primary = Color(0xFFE9C27A),
+    onPrimary = Color(0xFF241A14),
+    primaryContainer = Color(0xFFF2E7D3),
+    onPrimaryContainer = Color(0xFF1E1611),
+    secondaryContainer = Color(0xFFF2E7D3),
+    onSecondaryContainer = Color(0xFF1E1611),
     tertiary = Color(0xFF5FD0A5),
-    onTertiary = Color(0xFF0B1B20),
-    background = Color(0xFF0B1B20),
-    onBackground = Color(0xFFEEF3F4),
-    surface = Color(0xFF0B1B20),
-    onSurface = Color(0xFFEEF3F4),
-    surfaceVariant = Color(0xFF162A30),
-    onSurfaceVariant = Color(0xFFA7BDC2),
-    surfaceContainerLowest = Color(0xFF162A30),
-    surfaceContainerLow = Color(0xFF10232A),
-    surfaceContainer = Color(0xFF162A30),
-    surfaceContainerHigh = Color(0xFF1B3239),
-    surfaceContainerHighest = Color(0xFF2A4249),
-    outline = Color(0xFF6F878D),
-    outlineVariant = Color(0xFF2E474E),
-    inverseSurface = Color(0xFFEEF3F4),
-    inverseOnSurface = Color(0xFF0B1B20)
+    onTertiary = Color(0xFF1E1611),
+    background = Color(0xFF1E1611),
+    onBackground = Color(0xFFF2E7D3),
+    surface = Color(0xFF1E1611),
+    onSurface = Color(0xFFF2E7D3),
+    surfaceVariant = Color(0xFF2B211A),
+    onSurfaceVariant = Color(0xFFB9A88F),
+    surfaceContainerLowest = Color(0xFF2B211A),
+    surfaceContainerLow = Color(0xFF241B14),
+    surfaceContainer = Color(0xFF2B211A),
+    surfaceContainerHigh = Color(0xFF342719),
+    surfaceContainerHighest = Color(0xFF43342A),
+    outline = Color(0xFF8A7560),
+    outlineVariant = Color(0xFF43342A),
+    inverseSurface = Color(0xFFF2E7D3),
+    inverseOnSurface = Color(0xFF1E1611)
 )
 
 /** White cards and fields on the coloured background */

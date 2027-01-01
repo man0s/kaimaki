@@ -27,7 +27,7 @@
 <Sheet label={t.share.title} {onclose}>
   <h1>{t.share.title}</h1>
   <p>{shared.name}: {t.share.recipe(shared.recipe.dose, shared.recipe.yield, shared.time)}</p>
-  <svg viewBox="0 0 {code.size} {code.size}" role="img" aria-label={t.share.code}><rect width="100%" height="100%" fill="#fff" /><path d={path} fill="#0b1b20" /></svg>
+  <svg viewBox="0 0 {code.size} {code.size}" role="img" aria-label={t.share.code}><rect width="100%" height="100%" fill="#fff" /><path d={path} fill="#241a14" /></svg>
   <p class="muted">{t.share.scan}</p>
   <label class="field">{t.share.link}<input readonly value={link} onfocus={(e) => e.currentTarget.select()} /></label>
   <button class="btn primary" onclick={send}>{copied ? t.share.copied : t.share.send}</button>
