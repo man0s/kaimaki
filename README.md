@@ -111,6 +111,8 @@ The words come from `src/i18n` too: run `node tools/android-strings.mjs` after c
 
 **Adding a language:** copy `src/i18n/en.ts`, translate it, and add it to `src/lib/i18n.svelte.ts`.
 
+Commit messages follow [Conventional Commits](https://www.conventionalcommits.org): `fix:` raises the patch version, `feat:` the minor one and `feat!:` the major one. Merging the release pull request publishes the new version. Turn on the check once per clone with `git config core.hooksPath .githooks`.
+
 Issues and pull requests are welcome, most of all from people who disagree with the advice and can say what the shot tasted like.
 
 ## License
