@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.0](https://github.com/man0s/kaimaki/compare/v1.0.1...v1.1.0) (2027-01-02)
+
+### Added
+
+- Set the espresso out in half grams.
+- Hear the frother while you froth, with ice in the cup.
+
 ## [1.0.1](https://github.com/man0s/kaimaki/compare/v1.0.0...v1.0.1) (2027-01-01)
 
 
