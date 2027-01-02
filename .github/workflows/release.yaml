@@ -1,9 +1,10 @@
 name: Release
 
-# release-please reads the commit messages on main and keeps a release pull request open:
-# "fix:" raises the patch version, "feat:" the minor one and "feat!:" the major one.
-# The pull request also raises versionCode by one. Merging it drafts a GitHub release, and this
-# workflow builds the signed app, attaches it and publishes the release with its tag.
+# Every push to main with a "fix:" or "feat:" commit becomes a release, without a pull request.
+# tools/next_release.py reads the commit messages since the last tag: "fix:" raises the patch version,
+# "feat:" the minor one and "feat!:" the major one. Other pushes, such as "docs:", release nothing.
+# The new version, versionCode and changelog are committed and tagged only after the tests and the
+# signed build have passed.
 # The file name has no version, so releases/latest/download/kaimaki.apk is always the newest one.
 # The bundle for the Play Store and the R8 mapping stay with the workflow run.
 #
@@ -15,64 +16,38 @@ on:
 
 permissions:
   contents: write
-  issues: write
-  pull-requests: write
 
 concurrency:
   group: release
 
 jobs:
-  prepare:
-    name: 🔖 Prepare the release
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    outputs:
-      released: ${{ steps.release.outputs.release_created }}
-      tag: ${{ steps.release.outputs.tag_name }}
-    steps:
-      - name: 🔖 Update the release pull request, or draft the release
-        id: release
-        uses: googleapis/release-please-action@v5
-      - name: 📥 Checkout
-        if: steps.release.outputs.pr
-        uses: actions/checkout@v7
-      - name: 🔢 Raise versionCode by one in the pull request
-        if: steps.release.outputs.pr
-        env:
-          PR: ${{ steps.release.outputs.pr }}
-          GRADLE: android/app/build.gradle.kts
-        run: |
-          branch=$(jq -r .headBranchName <<< "$PR")
-          code=$(sed -nE 's/^ *versionCode = ([0-9]+).*/\1/p' "$GRADLE")
-          git fetch --depth 1 origin "$branch"
-          git checkout -B "$branch" FETCH_HEAD
-          sed -i -E "s/(versionCode = )[0-9]+/\1$((code + 1))/" "$GRADLE"
-          git diff --quiet && exit 0
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -am "chore: raise versionCode to $((code + 1))"
-          git push origin "$branch"
-
-  android:
+  release:
     name: 🚀 Build, sign and publish
-    needs: prepare
-    if: needs.prepare.outputs.released == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 40
-    defaults:
-      run:
-        working-directory: android
     steps:
       - name: 📥 Checkout
         uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: 🔖 Work out the next version
+        id: next
+        run: |
+          version=$(python3 tools/next_release.py "$RUNNER_TEMP/notes.md")
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "${version:-Nothing to release}" >> "$GITHUB_STEP_SUMMARY"
       - name: ☕ Set up Java
+        if: steps.next.outputs.version
         uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: 21
       - name: 🐘 Set up Gradle and its cache
+        if: steps.next.outputs.version
         uses: gradle/actions/setup-gradle@v6
       - name: 🔑 Restore the keystore
+        if: steps.next.outputs.version
         env:
           KEYSTORE: ${{ secrets.KAIMAKI_KEYSTORE_BASE64 }}
         run: |
@@ -80,27 +55,43 @@ jobs:
           echo "$KEYSTORE" | base64 --decode > "$RUNNER_TEMP/release.jks"
           echo "KAIMAKI_STORE_FILE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
       - name: 🔨 Test, lint and build the signed app
+        if: steps.next.outputs.version
         env:
           KAIMAKI_STORE_PASSWORD: ${{ secrets.KAIMAKI_STORE_PASSWORD }}
           KAIMAKI_KEY_ALIAS: ${{ secrets.KAIMAKI_KEY_ALIAS }}
           KAIMAKI_KEY_PASSWORD: ${{ secrets.KAIMAKI_KEY_PASSWORD }}
+        working-directory: android
         run: ./gradlew :domain:test :app:testDebugUnitTest :app:lintRelease :app:assembleRelease :app:bundleRelease
       - name: 📦 Collect the APK and checksum
+        if: steps.next.outputs.version
         run: |
           mkdir "$RUNNER_TEMP/dist"
-          cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/dist/kaimaki.apk"
+          cp android/app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/dist/kaimaki.apk"
           cd "$RUNNER_TEMP/dist" && sha256sum kaimaki.apk > SHA256SUMS
       - name: 📤 Keep the Play bundle and mapping
+        if: steps.next.outputs.version
         uses: actions/upload-artifact@v7
         with:
           name: play-bundle
           path: |
             android/app/build/outputs/bundle/release/*.aab
             android/app/build/outputs/mapping/release/mapping.txt
-      - name: 🚀 Publish the release
+      - name: 🚀 Save the version and publish the release
+        if: steps.next.outputs.version
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ needs.prepare.outputs.tag }}
+          VERSION: ${{ steps.next.outputs.version }}
         run: |
-          gh release upload "$TAG" "$RUNNER_TEMP"/dist/* --clobber
-          gh release edit "$TAG" --draft=false --latest --title "Kaimaki ${TAG#v}"
+          built=$(git rev-parse HEAD)
+          git fetch origin main
+          if [ "$(git rev-parse origin/main)" != "$built" ]; then
+            echo "::notice::main has moved on. The run of the newer push makes the release."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore(release): $VERSION" android/app/build.gradle.kts package.json package-lock.json CHANGELOG.md
+          git tag "v$VERSION"
+          git push --atomic origin HEAD:main "v$VERSION"
+          gh release create "v$VERSION" "$RUNNER_TEMP"/dist/* --verify-tag --latest \
+            --title "Kaimaki $VERSION" --notes-file "$RUNNER_TEMP/notes.md"
