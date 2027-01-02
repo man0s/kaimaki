@@ -171,7 +171,7 @@ private fun Amounts(state: FreddoUiState, viewModel: FreddoViewModel) {
         StepperRow(stringResource(R.string.grinder), grind, Scale(state.grinder.grindStep), viewModel::setGrind)
         TrayLine()
     }
-    StepperRow(stringResource(R.string.espresso_out), out, Scale(1.0, 20.0, 90.0, "g"), viewModel::setOut)
+    StepperRow(stringResource(R.string.espresso_out), out, Scale(0.5, 20.0, 90.0, "g"), viewModel::setOut)
     TrayLine()
     if (state.kind == FreddoKind.CAPPUCCINO) {
         StepperRow(stringResource(R.string.freddo_milk), state.milk, Scale(10.0, 30.0, 200.0, "ml"), viewModel::setMilk)

@@ -164,7 +164,7 @@
           {const bean = $derived(app.bean)}
           <Stepper row label={t.grinder} value={recipe.grind} step={app.gear.grindStep} onchange={(grind) => app.setFreddo(bean, { ...recipe, grind })} />
         {/if}
-        <Stepper row label={t.espressoOut} value={app.freddo} step={1} min={20} max={90} unit="g" onchange={(freddo) => app.saveSettings({ freddo })} />
+        <Stepper row label={t.espressoOut} value={app.freddo} step={0.5} min={20} max={90} unit="g" onchange={(freddo) => app.saveSettings({ freddo })} />
         {#if kind === 'cappuccino'}<Stepper row label={t.freddo.milk} value={milkMl} step={10} min={30} max={200} unit="ml" onchange={(milk) => app.saveSettings({ milk })} />{/if}
         <Recommended coffee={recipe.dose} out={recipe.yield} unit="g" ratio={FREDDO_RATIO} onreset={app.freddo === freddoYield(app.dose) && recipe.dose === app.dose ? undefined : () => app.saveSettings({ freddo: undefined, freddoDose: undefined })} />
       {/if}

@@ -251,7 +251,7 @@ private fun ColumnScope.RecipeForm(state: BrewUiState, brew: BrewBean, viewModel
         set(if (keepRatio) scale(next, it) else next.copy(dose = it))
     })
     TrayLine()
-    StepperRow(stringResource(R.string.in_cup), next.out, Scale(1.0, 5.0, 120.0, "g"), { set(next.copy(out = it)) })
+    StepperRow(stringResource(R.string.in_cup), next.out, Scale(0.5, 5.0, 120.0, "g"), { set(next.copy(out = it)) })
     TrayLine()
     val many = state.grinders.size > 1
     val grinder = stringResource(R.string.grinder)

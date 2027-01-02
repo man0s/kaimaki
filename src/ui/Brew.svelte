@@ -121,7 +121,7 @@
     {:else}
       <Counter bind:open {values} flow>
         <Stepper row label={t.coffeeIn} value={next.dose} step={0.5} min={5} max={30} unit="g" onchange={(dose) => app.setNext(bean, keepRatio ? scale(next, dose) : { ...next, dose })} />
-        <Stepper row label={t.inCup} value={next.yield} step={1} min={5} max={120} unit="g" onchange={(v) => set({ yield: v })} />
+        <Stepper row label={t.inCup} value={next.yield} step={0.5} min={5} max={120} unit="g" onchange={(v) => set({ yield: v })} />
         {#if many}
           <div class="add"><label for="grinder">{t.grinder}</label>
             <select id="grinder" class="step" value={app.grinder.id} onchange={(e) => app.useGrinder(e.currentTarget.value)}>
