@@ -35,18 +35,26 @@ class ShotTimer(
 
     @Volatile private var ended = 0f
     private var marks: Job? = null
-    private var machine = false
+    private var silence: (() -> Unit)? = null
 
     override val elapsed: Float get() = if (running) (time() - began) / 1000f else ended
 
-    /** @param machine Seconds of pre-infusion when the machine should be heard, or null for silence */
-    fun start(machine: Float? = null, marks: List<Mark> = emptyList()) {
+    /**
+     * @param machine Seconds of pre-infusion when the machine should be heard, or null for silence
+     * @param frother Whether there is ice in the cup when the frother should be heard, or null for silence
+     */
+    fun start(machine: Float? = null, frother: Boolean? = null, marks: List<Mark> = emptyList()) {
         cancel()
         began = time()
         running = true
         signals.started()
-        this.machine = machine != null
-        if (machine != null) signals.startMachine(machine)
+        if (machine != null) {
+            signals.startMachine(machine)
+            silence = signals::stopMachine
+        } else if (frother != null) {
+            signals.startFrother(frother)
+            silence = signals::stopFrother
+        }
         this.marks = scope.launch {
             for (mark in marks.sortedBy { it.at }) {
                 delay(began + (mark.at * 1000).toLong() - time())
@@ -71,7 +79,8 @@ class ShotTimer(
         if (!running) return
         ended = elapsed
         running = false
-        if (machine) signals.stopMachine()
+        silence?.invoke()
+        silence = null
         marks?.cancel()
     }
 }

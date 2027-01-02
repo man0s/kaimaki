@@ -113,7 +113,7 @@ export const zh: Messages = {
     finer: '磨得更细时，数字', down: '变小', up: '变大', step: '最小刻度', dose: '常用粉量',
     addGrinder: '添加磨豆机', removeGrinder: '移除这台磨豆机', grinderName: '名称', nth: (n) => `磨豆机 ${n}`,
     confirmGrinder: (name) => `移除 ${name}？它的记录会保留。`,
-    machine: '咖啡机', canHeat: '我可以调节水温', sound: '萃取时播放咖啡机的声音',
+    machine: '咖啡机', canHeat: '我可以调节水温', sound: '播放咖啡机和打泡器的声音',
     pre: '预浸泡', preText: '如果你的咖啡机会先轻轻浸湿咖啡，请填写秒数。应用判断时间时不会计入。没有的话保持 0。',
     app: '应用', install: '安装 Kaimaki', installIos: '在 iPhone 或 iPad 上，点 Safari 的“共享”，再选“添加到主屏幕”。',
     data: '你的数据', local: '所有内容只保存在这个浏览器里。清除网站数据会删除你的记录，请保留备份。',

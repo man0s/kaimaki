@@ -108,16 +108,16 @@ class FreddoViewModel(
     fun startClock() {
         val state = current()
         val step = state.now ?: return
+        val sound = repository.journal.value.settings.sound == true
         if (step == FreddoStep.PULL) {
             timer.start(
-                state.pre.takeIf {
-                    repository.journal.value.settings.sound == true
-                },
-                listOf(Mark(state.usual.first, signals::soon))
+                machine = state.pre.takeIf { sound },
+                marks = listOf(Mark(state.usual.first, signals::soon))
             )
         } else {
             val seconds = step.seconds ?: return
             timer.start(
+                frother = (step == FreddoStep.SHAKE).takeIf { sound },
                 marks = listOf(
                     Mark(seconds.toFloat()) {
                         signals.chime(2)

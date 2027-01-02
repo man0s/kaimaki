@@ -219,7 +219,7 @@
     <string name="setup_confirm_grinder">Retirer %1$s ? Ses cafés restent dans ton journal.</string>
     <string name="setup_machine">Machine</string>
     <string name="setup_can_heat">Je peux régler la température</string>
-    <string name="setup_sound">Son de la machine pendant l’extraction</string>
+    <string name="setup_sound">Sons de la machine et du mousseur</string>
     <string name="setup_pre">Préinfusion</string>
     <string name="setup_pre_text">Si ta machine mouille d’abord le café en douceur, indique ces secondes. Elles ne comptent pas quand l’appli juge ton temps. Sinon, laisse 0.</string>
     <string name="setup_data">Tes données</string>

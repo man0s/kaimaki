@@ -115,7 +115,7 @@ export const pt: Messages = {
     finer: 'Para moer mais fino, o número', down: 'Desce', up: 'Sobe', step: 'Passo mais pequeno', dose: 'Dose habitual',
     addGrinder: 'Juntar outro moinho', removeGrinder: 'Remover este moinho', grinderName: 'Nome', nth: (n) => `Moinho ${n}`,
     confirmGrinder: (name) => `Remover ${name}? As extrações ficam no diário.`,
-    machine: 'Máquina', canHeat: 'Posso ajustar a temperatura', sound: 'Som da máquina durante a extração',
+    machine: 'Máquina', canHeat: 'Posso ajustar a temperatura', sound: 'Sons da máquina e do batedor',
     pre: 'Pré-infusão', preText: 'Se a tua máquina molha primeiro o café com suavidade, indica esses segundos. Não contam quando a app avalia o teu tempo. Senão, deixa em 0.',
     app: 'App', install: 'Instalar o Kaimaki', installIos: 'No iPhone ou iPad, toca em Partilhar no Safari e escolhe «Adicionar ao ecrã principal».',
     data: 'Os teus dados', local: 'Tudo fica guardado só neste navegador. Apagar os dados do site apaga o diário, por isso guarda uma cópia.',

@@ -113,7 +113,7 @@ export const tr: Messages = {
     finer: 'İnce öğütürken sayı', down: 'Azalır', up: 'Artar', step: 'En küçük adım', dose: 'Her zamanki doz',
     addGrinder: 'Başka değirmen ekle', removeGrinder: 'Bu değirmeni kaldır', grinderName: 'Ad', nth: (n) => `Değirmen ${n}`,
     confirmGrinder: (name) => `${name} kaldırılsın mı? Kahve kayıtları kalır.`,
-    machine: 'Makine', canHeat: 'Demleme sıcaklığını ayarlayabiliyorum', sound: 'Kahve akarken makine sesi',
+    machine: 'Makine', canHeat: 'Demleme sıcaklığını ayarlayabiliyorum', sound: 'Makine ve köpürtücü sesleri',
     pre: 'Ön demleme', preText: 'Makinen kahveyi önce hafifçe ıslatıyorsa o saniyeleri yaz. Uygulama süreni değerlendirirken bunları saymaz. Yoksa 0 bırak.',
     app: 'Uygulama', install: 'Kaimaki’yi yükle', installIos: 'iPhone veya iPad’de Safari’de Paylaş’a dokun ve “Ana Ekrana Ekle”yi seç.',
     data: 'Verilerin', local: 'Her şey yalnızca bu tarayıcıda saklanır. Site verilerini silersen günlüğün de silinir, o yüzden yedek al.',

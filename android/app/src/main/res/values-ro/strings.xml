@@ -225,7 +225,7 @@
     <string name="setup_confirm_grinder">Elimini %1$s? Istoricul rămâne în jurnal.</string>
     <string name="setup_machine">Espressor</string>
     <string name="setup_can_heat">Pot regla temperatura</string>
-    <string name="setup_sound">Sunetul espressorului în timpul extracției</string>
+    <string name="setup_sound">Sunetele espressorului și ale spumatorului</string>
     <string name="setup_pre">Preinfuzie</string>
     <string name="setup_pre_text">Dacă espressorul udă întâi ușor cafeaua, scrie acele secunde. Nu se pun la socoteală când aplicația îți judecă timpul. Altfel lasă 0.</string>
     <string name="setup_data">Datele tale</string>

@@ -115,7 +115,7 @@ export const it: Messages = {
     finer: 'Per macinare più fine, il numero', down: 'Scende', up: 'Sale', step: 'Scatto più piccolo', dose: 'Dose abituale',
     addGrinder: 'Aggiungi un macinino', removeGrinder: 'Togli questo macinino', grinderName: 'Nome', nth: (n) => `Macinino ${n}`,
     confirmGrinder: (name) => `Togliere ${name}? Le sue estrazioni restano nel diario.`,
-    machine: 'Macchina', canHeat: 'Posso regolare la temperatura', sound: 'Suono della macchina durante l’estrazione',
+    machine: 'Macchina', canHeat: 'Posso regolare la temperatura', sound: 'Suoni della macchina e del frullino',
     pre: 'Preinfusione', preText: 'Se la macchina prima bagna piano il caffè, inserisci quei secondi. Non contano quando l’app giudica il tempo. Altrimenti lascia 0.',
     app: 'App', install: 'Installa Kaimaki', installIos: 'Su iPhone o iPad tocca Condividi in Safari e scegli «Aggiungi alla schermata Home».',
     data: 'I tuoi dati', local: 'Tutto è salvato solo in questo browser. Se cancelli i dati del sito perdi il diario, quindi tieni una copia.',

@@ -18,12 +18,14 @@ import kotlin.math.exp
 import kotlin.math.min
 import kotlin.math.sin
 
-/** A real machine, and a soft bell. Both are played from memory, so they start at once and loop without a gap. */
+/** A real machine, a frother and a soft bell. All are played from memory, so they start at once and loop without a gap. */
 class SoundPlayer(context: Context) {
     private val assets = context.assets
     private val worker by lazy { Handler(HandlerThread("Sounds").apply { start() }.looper) }
     private var tape: ShortArray? = null
+    private var whisk: ShortArray? = null
     private var machine: AudioTrack? = null
+    private var frother: AudioTrack? = null
 
     private fun track(samples: ShortArray, from: Int = 0, count: Int = samples.size - from) = AudioTrack.Builder()
         .setAudioAttributes(
@@ -58,7 +60,7 @@ class SoundPlayer(context: Context) {
     }
     private fun runMachine(pre: Float) {
         halt()
-        val samples = tape ?: decode().also { tape = it }
+        val samples = tape ?: decode("machine.m4a").also { tape = it }
         machine = track(samples).apply {
             setLoopPoints(frame(LOOP), frame(LOOP_END), -1)
             if (pre > 0) {
@@ -76,15 +78,39 @@ class SoundPlayer(context: Context) {
         val samples = tape ?: return
         play(track(samples, frame(OFF)), samples.size - frame(OFF), 0.5f)
     }
+
+    /** The frother runs until [stopFrother]. @param ice There are cubes in the cup */
+    fun startFrother(ice: Boolean) = attempt {
+        stopWhisk()
+        val samples = whisk ?: decode("frother.m4a").also { whisk = it }
+        frother = track(samples, frame(if (ice) FROTHER_ICE else FROTHER_PLAIN), frame(FROTHER_LENGTH)).apply {
+            setLoopPoints(0, frame(FROTHER_LENGTH), -1)
+            setVolume(0.7f)
+            fade(this, 200, 0f, 1f)
+            play()
+        }
+    }
+    fun stopFrother() = attempt(::stopWhisk)
+    private fun stopWhisk() {
+        val track = frother ?: return
+        frother = null
+        fadeOut(track, 250)
+    }
+
     private fun halt() {
         val track = machine ?: return
         machine = null
-        worker.postDelayed(track::release, 120)
-        // A short fade, because cutting a wave in the middle clicks
-        track.createVolumeShaper(
-            VolumeShaper.Configuration.Builder().setDuration(60).setCurve(floatArrayOf(0f, 1f), floatArrayOf(1f, 0f)).build()
-        ).apply(VolumeShaper.Operation.PLAY)
+        fadeOut(track, 60)
     }
+
+    /** Cutting a wave in the middle clicks. */
+    private fun fadeOut(track: AudioTrack, millis: Long) {
+        worker.postDelayed(track::release, millis + 60)
+        fade(track, millis, 1f, 0f)
+    }
+    private fun fade(track: AudioTrack, millis: Long, from: Float, to: Float) = track.createVolumeShaper(
+        VolumeShaper.Configuration.Builder().setDuration(millis).setCurve(floatArrayOf(0f, 1f), floatArrayOf(from, to)).build()
+    ).apply(VolumeShaper.Operation.PLAY)
     private fun play(track: AudioTrack, frames: Int, volume: Float) {
         track.setVolume(volume)
         track.play()
@@ -110,9 +136,9 @@ class SoundPlayer(context: Context) {
     }
 
     @SuppressLint("InlinedApi") // the name of a key, which older phones just do not have
-    private fun decode(): ShortArray {
+    private fun decode(name: String): ShortArray {
         val extractor = MediaExtractor()
-        assets.openFd("machine.m4a").use { extractor.setDataSource(it.fileDescriptor, it.startOffset, it.length) }
+        assets.openFd(name).use { extractor.setDataSource(it.fileDescriptor, it.startOffset, it.length) }
         extractor.selectTrack(0)
         val format = extractor.getTrackFormat(0)
         val codec = MediaCodec.createDecoderByType(format.getString(MediaFormat.KEY_MIME)!!)
@@ -153,7 +179,7 @@ class SoundPlayer(context: Context) {
         // Some decoders leave in the silence that the encoder puts at the start. The loop has to fit to the sample.
         val delay = if (format.containsKey(MediaFormat.KEY_ENCODER_DELAY)) format.getInteger(MediaFormat.KEY_ENCODER_DELAY) else 2112
         val skip = if (size > 866_000) delay else 0
-        Log.d(TAG, "Machine: $size frames, skipping $skip")
+        Log.d(TAG, "$name: $size frames, skipping $skip")
         return out.copyOfRange(skip, size)
     }
 
@@ -165,5 +191,11 @@ class SoundPlayer(context: Context) {
         const val LOOP = 14.04
         const val LOOP_END = 17.973
         const val OFF = 18.013
+
+        // Two loops, with ice and without. Each goes on for a moment on both sides,
+        // so it does not matter if a decoder moves everything a little. In seconds.
+        const val FROTHER_ICE = 0.06
+        const val FROTHER_PLAIN = 4.18
+        const val FROTHER_LENGTH = 4.0
     }
 }

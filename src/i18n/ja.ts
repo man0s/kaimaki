@@ -113,7 +113,7 @@ export const ja: Messages = {
     finer: '細かく挽くと数字は', down: '小さくなる', up: '大きくなる', step: '最小の目盛り', dose: 'いつもの粉量',
     addGrinder: 'グラインダーを追加', removeGrinder: 'このグラインダーを外す', grinderName: '名前', nth: (n) => `グラインダー${n}`,
     confirmGrinder: (name) => `${name}を外しますか？ 記録は残ります。`,
-    machine: 'マシン', canHeat: '湯温を設定できる', sound: '抽出中にマシンの音を流す',
+    machine: 'マシン', canHeat: '湯温を設定できる', sound: 'マシンと泡立て器の音を流す',
     pre: 'プレインフュージョン', preText: 'マシンが先にコーヒーを軽く湿らせるなら、その秒数を入れてください。時間の判定では除いて計算します。なければ0のままに。',
     app: 'アプリ', install: 'Kaimaki をインストール', installIos: 'iPhoneやiPadでは、Safariの共有から「ホーム画面に追加」を選んでください。',
     data: 'あなたのデータ', local: 'すべてこのブラウザだけに保存されます。サイトのデータを消すと記録も消えるので、バックアップをおすすめします。',

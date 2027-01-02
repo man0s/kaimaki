@@ -231,7 +231,7 @@
     <string name="setup_confirm_grinder">Убрать %1$s? Проливы останутся в дневнике.</string>
     <string name="setup_machine">Кофемашина</string>
     <string name="setup_can_heat">Я могу менять температуру</string>
-    <string name="setup_sound">Звук машины во время пролива</string>
+    <string name="setup_sound">Звуки машины и миксера</string>
     <string name="setup_pre">Предсмачивание</string>
     <string name="setup_pre_text">Если машина сначала мягко смачивает кофе, укажи эти секунды. Они не учитываются, когда приложение оценивает время. Иначе оставь 0.</string>
     <string name="setup_data">Твои данные</string>

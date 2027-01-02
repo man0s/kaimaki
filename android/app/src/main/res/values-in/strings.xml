@@ -213,7 +213,7 @@
     <string name="setup_confirm_grinder">Hapus %1$s? Riwayatnya tetap ada di jurnal.</string>
     <string name="setup_machine">Mesin</string>
     <string name="setup_can_heat">Saya bisa mengatur suhu</string>
-    <string name="setup_sound">Suara mesin saat espresso mengalir</string>
+    <string name="setup_sound">Suara mesin dan pengocok</string>
     <string name="setup_pre">Pra-infusi</string>
     <string name="setup_pre_text">Jika mesinmu membasahi kopi pelan-pelan dulu, isi detiknya. Detik itu tidak dihitung saat aplikasi menilai waktumu. Jika tidak, biarkan 0.</string>
     <string name="setup_data">Datamu</string>

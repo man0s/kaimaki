@@ -213,7 +213,7 @@
     <string name="setup_confirm_grinder">Bỏ %1$s? Lịch sử vẫn còn trong nhật ký.</string>
     <string name="setup_machine">Máy pha</string>
     <string name="setup_can_heat">Tôi chỉnh được nhiệt độ</string>
-    <string name="setup_sound">Tiếng máy khi đang pha</string>
+    <string name="setup_sound">Tiếng máy pha và que đánh bọt</string>
     <string name="setup_pre">Ủ trước</string>
     <string name="setup_pre_text">Nếu máy làm ướt cà phê nhẹ nhàng trước, hãy nhập số giây đó. Chúng không được tính khi ứng dụng đánh giá thời gian. Nếu không thì để 0.</string>
     <string name="setup_data">Dữ liệu của bạn</string>

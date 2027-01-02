@@ -119,6 +119,6 @@ Issues and pull requests are welcome, most of all from people who disagree with 
 
 [MIT](LICENSE)
 
-The machine sound is a [Breville pulling a double espresso](https://commons.wikimedia.org/wiki/File:Espresso_machine.ogg), recorded by hugh for pdsounds.org and in the public domain.
+The machine sound is a [Breville pulling a double espresso](https://commons.wikimedia.org/wiki/File:Espresso_machine.ogg), recorded by hugh for pdsounds.org and in the public domain. The frother is [Milk frother](https://freesound.org/people/MaslovyTygr/sounds/736116/) by MaslovyTygr ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), cut into a loop and mixed with [ice in a glass](https://freesound.org/people/swordofkings128/sounds/420866/) by swordofkings128 (CC0).
 
 Made with ♥ and too much Freddo Espresso.

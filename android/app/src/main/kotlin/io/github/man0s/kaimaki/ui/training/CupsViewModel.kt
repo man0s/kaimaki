@@ -93,7 +93,7 @@ class CupsViewModel(
         after.value = After()
         // One bell for each swap, three to stop
         val marks = journal.toUiState(After()).times.mapIndexed { i, at -> Mark(at) { signals.chime(if (i == 2) 3 else 1) } }
-        timer.start(journal.pre.toFloat().takeIf { journal.settings.sound == true }, marks)
+        timer.start(journal.pre.toFloat().takeIf { journal.settings.sound == true }, marks = marks)
     }
     fun stop() {
         if (!timer.running) return

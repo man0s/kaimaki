@@ -113,7 +113,7 @@ export const id: Messages = {
     finer: 'Makin halus gilingan, angkanya', down: 'Turun', up: 'Naik', step: 'Langkah terkecil', dose: 'Dosis biasa',
     addGrinder: 'Tambah gilingan', removeGrinder: 'Hapus gilingan ini', grinderName: 'Nama', nth: (n) => `Gilingan ${n}`,
     confirmGrinder: (name) => `Hapus ${name}? Riwayatnya tetap ada di jurnal.`,
-    machine: 'Mesin', canHeat: 'Saya bisa mengatur suhu', sound: 'Suara mesin saat espresso mengalir',
+    machine: 'Mesin', canHeat: 'Saya bisa mengatur suhu', sound: 'Suara mesin dan pengocok',
     pre: 'Pra-infusi', preText: 'Jika mesinmu membasahi kopi pelan-pelan dulu, isi detiknya. Detik itu tidak dihitung saat aplikasi menilai waktumu. Jika tidak, biarkan 0.',
     app: 'Aplikasi', install: 'Pasang Kaimaki', installIos: 'Di iPhone atau iPad, ketuk Bagikan di Safari, lalu “Tambah ke Layar Utama”.',
     data: 'Datamu', local: 'Semua hanya tersimpan di browser ini. Menghapus data situs akan menghapus jurnalmu, jadi simpan cadangan.',

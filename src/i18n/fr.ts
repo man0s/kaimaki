@@ -115,7 +115,7 @@ export const fr: Messages = {
     finer: 'Pour moudre plus fin, le chiffre', down: 'Baisse', up: 'Monte', step: 'Plus petit cran', dose: 'Dose habituelle',
     addGrinder: 'Ajouter un moulin', removeGrinder: 'Retirer ce moulin', grinderName: 'Nom', nth: (n) => `Moulin ${n}`,
     confirmGrinder: (name) => `Retirer ${name} ? Ses cafés restent dans ton journal.`,
-    machine: 'Machine', canHeat: 'Je peux régler la température', sound: 'Son de la machine pendant l’extraction',
+    machine: 'Machine', canHeat: 'Je peux régler la température', sound: 'Sons de la machine et du mousseur',
     pre: 'Préinfusion', preText: 'Si ta machine mouille d’abord le café en douceur, indique ces secondes. Elles ne comptent pas quand l’appli juge ton temps. Sinon, laisse 0.',
     app: 'Appli', install: 'Installer Kaimaki', installIos: 'Sur iPhone ou iPad, touche Partager dans Safari, puis « Sur l’écran d’accueil ».',
     data: 'Tes données', local: 'Tout est enregistré dans ce navigateur seulement. Effacer les données du site efface ton journal, alors garde une sauvegarde.',

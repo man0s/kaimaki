@@ -115,7 +115,7 @@ export const de: Messages = {
     finer: 'Feiner heißt: Die Zahl wird', down: 'Kleiner', up: 'Größer', step: 'Kleinster Schritt', dose: 'Übliche Dosis',
     addGrinder: 'Weitere Mühle', removeGrinder: 'Diese Mühle entfernen', grinderName: 'Name', nth: (n) => `Mühle ${n}`,
     confirmGrinder: (name) => `${name} entfernen? Die Shots bleiben im Tagebuch.`,
-    machine: 'Maschine', canHeat: 'Ich kann die Brühtemperatur einstellen', sound: 'Maschinengeräusch, während ein Shot läuft',
+    machine: 'Maschine', canHeat: 'Ich kann die Brühtemperatur einstellen', sound: 'Geräusche von Maschine und Schäumer',
     pre: 'Preinfusion', preText: 'Wenn deine Maschine den Kaffee erst sanft benetzt, trag die Sekunden ein. Sie zählen nicht mit, wenn die App deine Zeit beurteilt. Sonst lass es auf 0.',
     app: 'App', install: 'Kaimaki installieren', installIos: 'Auf iPhone oder iPad: Tippe in Safari auf Teilen und wähle „Zum Home-Bildschirm“.',
     data: 'Deine Daten', local: 'Alles liegt nur in diesem Browser. Wer die Websitedaten löscht, löscht auch das Tagebuch, also sichere es.',

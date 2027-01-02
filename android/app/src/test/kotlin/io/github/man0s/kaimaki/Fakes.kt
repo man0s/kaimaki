@@ -40,6 +40,8 @@ class FakeSignals : Signals {
     override fun chime(notes: Int) = note("chime $notes")
     override fun startMachine(pre: Float) = note("machine $pre")
     override fun stopMachine() = note("machine off")
+    override fun startFrother(ice: Boolean) = note(if (ice) "frother with ice" else "frother")
+    override fun stopFrother() = note("frother off")
     private fun note(what: String) {
         log += what
     }

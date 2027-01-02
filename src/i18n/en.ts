@@ -120,7 +120,7 @@ export const en = {
     finer: 'To grind finer, the number goes', down: 'Down', up: 'Up', step: 'Smallest step', dose: 'Usual dose',
     addGrinder: 'Add another grinder', removeGrinder: 'Remove this grinder', grinderName: 'Name', nth: (n: number) => `Grinder ${n}`,
     confirmGrinder: (name: string) => `Remove ${name}? Its shots stay in your journal.`,
-    machine: 'Machine', canHeat: 'I can set the brew temperature', sound: 'Machine sound while a shot runs',
+    machine: 'Machine', canHeat: 'I can set the brew temperature', sound: 'Machine and frother sounds',
     pre: 'Pre-infusion', preText: 'If your machine wets the coffee gently first, enter those seconds. They are left out when the app judges your time. Otherwise leave it at 0.',
     app: 'App', install: 'Install Kaimaki', installIos: 'To install it on an iPhone or iPad, tap Share in Safari and choose Add to Home Screen.',
     data: 'Your data', local: 'Everything is stored in this browser only. Clearing its site data deletes your journal, so keep a backup.',

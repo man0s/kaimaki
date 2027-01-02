@@ -115,7 +115,7 @@ export const es: Messages = {
     finer: 'Para moler más fino, el número', down: 'Baja', up: 'Sube', step: 'Paso más pequeño', dose: 'Dosis habitual',
     addGrinder: 'Añadir otro molino', removeGrinder: 'Quitar este molino', grinderName: 'Nombre', nth: (n) => `Molino ${n}`,
     confirmGrinder: (name) => `¿Quitar ${name}? Sus extracciones se quedan en el diario.`,
-    machine: 'Máquina', canHeat: 'Puedo ajustar la temperatura', sound: 'Sonido de la máquina durante la extracción',
+    machine: 'Máquina', canHeat: 'Puedo ajustar la temperatura', sound: 'Sonidos de la máquina y del espumador',
     pre: 'Preinfusión', preText: 'Si tu máquina moja primero el café con suavidad, pon esos segundos. No cuentan cuando la app valora tu tiempo. Si no, déjalo en 0.',
     app: 'App', install: 'Instalar Kaimaki', installIos: 'En iPhone o iPad, toca Compartir en Safari y elige «Añadir a pantalla de inicio».',
     data: 'Tus datos', local: 'Todo se guarda solo en este navegador. Si borras los datos del sitio pierdes el diario, así que guarda una copia.',

@@ -243,7 +243,7 @@
     <string name="setup_confirm_grinder">إزالة %1$s؟ تبقى الشوتات في سجلك.</string>
     <string name="setup_machine">الماكينة</string>
     <string name="setup_can_heat">أستطيع ضبط الحرارة</string>
-    <string name="setup_sound">صوت الماكينة أثناء الشوت</string>
+    <string name="setup_sound">أصوات الماكينة والخفاقة</string>
     <string name="setup_pre">النقع المسبق</string>
     <string name="setup_pre_text">إن كانت ماكينتك تبلل البن بلطف أولًا، فأدخل تلك الثواني. لا تُحسب حين يقيّم التطبيق وقتك. وإلا فاتركها 0.</string>
     <string name="setup_data">بياناتك</string>

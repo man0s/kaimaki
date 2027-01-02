@@ -231,7 +231,7 @@
     <string name="setup_confirm_grinder">Usunąć %1$s? Historia zostanie w dzienniku.</string>
     <string name="setup_machine">Ekspres</string>
     <string name="setup_can_heat">Mogę ustawić temperaturę</string>
-    <string name="setup_sound">Dźwięk ekspresu podczas parzenia</string>
+    <string name="setup_sound">Dźwięki ekspresu i spieniacza</string>
     <string name="setup_pre">Preinfuzja</string>
     <string name="setup_pre_text">Jeśli ekspres najpierw delikatnie zwilża kawę, wpisz te sekundy. Nie liczą się, gdy aplikacja ocenia czas. W innym razie zostaw 0.</string>
     <string name="setup_data">Twoje dane</string>

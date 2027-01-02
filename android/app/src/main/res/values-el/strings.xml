@@ -219,7 +219,7 @@
     <string name="setup_confirm_grinder">Να αφαιρεθεί: %1$s; Οι δοκιμές του μένουν στο ημερολόγιο.</string>
     <string name="setup_machine">Μηχανή</string>
     <string name="setup_can_heat">Ρυθμίζω τη θερμοκρασία του νερού</string>
-    <string name="setup_sound">Ήχος μηχανής όσο τρέχει ο καφές</string>
+    <string name="setup_sound">Ήχοι μηχανής και μίξερ</string>
     <string name="setup_pre">Προέκχυση</string>
     <string name="setup_pre_text">Αν η μηχανή σου βρέχει πρώτα απαλά τον καφέ, βάλε πόσα δευτερόλεπτα. Δεν μετράνε όταν η εφαρμογή κρίνει τον χρόνο σου. Αλλιώς άφησέ το στο 0.</string>
     <string name="setup_data">Τα δεδομένα σου</string>

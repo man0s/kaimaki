@@ -219,7 +219,7 @@
     <string name="setup_confirm_grinder">Remove %1$s? Its shots stay in your journal.</string>
     <string name="setup_machine">Machine</string>
     <string name="setup_can_heat">I can set the brew temperature</string>
-    <string name="setup_sound">Machine sound while a shot runs</string>
+    <string name="setup_sound">Machine and frother sounds</string>
     <string name="setup_pre">Pre-infusion</string>
     <string name="setup_pre_text">If your machine wets the coffee gently first, enter those seconds. They are left out when the app judges your time. Otherwise leave it at 0.</string>
     <string name="setup_data">Your data</string>

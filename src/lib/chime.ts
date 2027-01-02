@@ -1,3 +1,4 @@
+import frother from '../sound/frother.m4a?url';
 import machine from '../sound/machine.m4a?url';
 
 let audio: AudioContext | null = null;
@@ -45,6 +46,49 @@ export function machineSound(pre = 0): () => void {
     };
   }).catch(() => {
     tape = null; // Not worth stopping a shot for. It tries again next time.
+  });
+  return () => {
+    if (over) return;
+    over = true;
+    stop();
+  };
+}
+
+/**
+ * Where the two loops of the frother start, and how long they are. In seconds.
+ * Each goes on for a moment on both sides, so it does not matter if a decoder moves everything a little.
+ */
+const FROTHER = { ice: 0.06, plain: 4.18, length: 4 };
+let whisk: Promise<AudioBuffer> | null = null;
+
+/** Plays a hand frother, with or without ice in the cup. Returns the way to stop it. */
+export function frotherSound(ice: boolean): () => void {
+  if (!audio) return () => {};
+  const ctx = audio;
+  whisk ??= fetch(frother).then((r) => r.arrayBuffer()).then((data) => ctx.decodeAudioData(data));
+  let stop = () => {};
+  let over = false;
+  whisk.then((buffer) => {
+    if (over) return;
+    const source = ctx.createBufferSource();
+    const gain = ctx.createGain();
+    const at = ctx.currentTime;
+    source.buffer = buffer;
+    source.loop = true;
+    source.loopStart = ice ? FROTHER.ice : FROTHER.plain;
+    source.loopEnd = source.loopStart + FROTHER.length;
+    gain.gain.setValueAtTime(0, at);
+    gain.gain.setTargetAtTime(0.7, at, 0.08);
+    source.connect(gain).connect(ctx.destination);
+    source.start(at, source.loopStart);
+    stop = () => {
+      const now = ctx.currentTime;
+      gain.gain.cancelScheduledValues(now);
+      gain.gain.setTargetAtTime(0, now, 0.1);
+      source.stop(now + 0.7);
+    };
+  }).catch(() => {
+    whisk = null; // As above
   });
   return () => {
     if (over) return;

@@ -115,7 +115,7 @@ export const sv: Messages = {
     finer: 'När du maler finare går siffran', down: 'Ner', up: 'Upp', step: 'Minsta steg', dose: 'Vanlig dos',
     addGrinder: 'Lägg till en kvarn', removeGrinder: 'Ta bort den här kvarnen', grinderName: 'Namn', nth: (n) => `Kvarn ${n}`,
     confirmGrinder: (name) => `Ta bort ${name}? Historiken finns kvar i dagboken.`,
-    machine: 'Maskin', canHeat: 'Jag kan ställa in temperaturen', sound: 'Maskinljud medan espresson rinner',
+    machine: 'Maskin', canHeat: 'Jag kan ställa in temperaturen', sound: 'Ljud från maskinen och skumvispen',
     pre: 'Preinfusion', preText: 'Om maskinen först fuktar kaffet försiktigt, ange de sekunderna. De räknas inte när appen bedömer din tid. Annars låter du det stå på 0.',
     app: 'App', install: 'Installera Kaimaki', installIos: 'På iPhone eller iPad: tryck på Dela i Safari och välj ”Lägg till på hemskärmen”.',
     data: 'Dina data', local: 'Allt sparas bara i den här webbläsaren. Rensar du webbplatsens data försvinner dagboken, så ha en kopia.',

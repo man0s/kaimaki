@@ -118,7 +118,7 @@ export const ro: Messages = {
     finer: 'Când macini mai fin, numărul', down: 'Scade', up: 'Crește', step: 'Cel mai mic pas', dose: 'Doza obișnuită',
     addGrinder: 'Adaugă o râșniță', removeGrinder: 'Elimină râșnița asta', grinderName: 'Nume', nth: (n) => `Râșnița ${n}`,
     confirmGrinder: (name) => `Elimini ${name}? Istoricul rămâne în jurnal.`,
-    machine: 'Espressor', canHeat: 'Pot regla temperatura', sound: 'Sunetul espressorului în timpul extracției',
+    machine: 'Espressor', canHeat: 'Pot regla temperatura', sound: 'Sunetele espressorului și ale spumatorului',
     pre: 'Preinfuzie', preText: 'Dacă espressorul udă întâi ușor cafeaua, scrie acele secunde. Nu se pun la socoteală când aplicația îți judecă timpul. Altfel lasă 0.',
     app: 'Aplicație', install: 'Instalează Kaimaki', installIos: 'Pe iPhone sau iPad, apasă Partajează în Safari, apoi „Adaugă la ecranul principal”.',
     data: 'Datele tale', local: 'Totul se păstrează doar în acest browser. Dacă ștergi datele site-ului, pierzi jurnalul, așa că ține o copie.',

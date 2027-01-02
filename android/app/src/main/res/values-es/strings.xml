@@ -219,7 +219,7 @@
     <string name="setup_confirm_grinder">¿Quitar %1$s? Sus extracciones se quedan en el diario.</string>
     <string name="setup_machine">Máquina</string>
     <string name="setup_can_heat">Puedo ajustar la temperatura</string>
-    <string name="setup_sound">Sonido de la máquina durante la extracción</string>
+    <string name="setup_sound">Sonidos de la máquina y del espumador</string>
     <string name="setup_pre">Preinfusión</string>
     <string name="setup_pre_text">Si tu máquina moja primero el café con suavidad, pon esos segundos. No cuentan cuando la app valora tu tiempo. Si no, déjalo en 0.</string>
     <string name="setup_data">Tus datos</string>

@@ -117,7 +117,7 @@ export const pl: Messages = {
     finer: 'Przy drobniejszym mieleniu liczba', down: 'Maleje', up: 'Rośnie', step: 'Najmniejszy krok', dose: 'Zwykła dawka',
     addGrinder: 'Dodaj młynek', removeGrinder: 'Usuń ten młynek', grinderName: 'Nazwa', nth: (n) => `Młynek ${n}`,
     confirmGrinder: (name) => `Usunąć ${name}? Historia zostanie w dzienniku.`,
-    machine: 'Ekspres', canHeat: 'Mogę ustawić temperaturę', sound: 'Dźwięk ekspresu podczas parzenia',
+    machine: 'Ekspres', canHeat: 'Mogę ustawić temperaturę', sound: 'Dźwięki ekspresu i spieniacza',
     pre: 'Preinfuzja', preText: 'Jeśli ekspres najpierw delikatnie zwilża kawę, wpisz te sekundy. Nie liczą się, gdy aplikacja ocenia czas. W innym razie zostaw 0.',
     app: 'Aplikacja', install: 'Zainstaluj Kaimaki', installIos: 'Na iPhonie lub iPadzie stuknij Udostępnij w Safari i wybierz „Do ekranu początkowego”.',
     data: 'Twoje dane', local: 'Wszystko jest zapisane tylko w tej przeglądarce. Usunięcie danych strony usuwa dziennik, więc miej kopię.',

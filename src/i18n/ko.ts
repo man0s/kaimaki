@@ -113,7 +113,7 @@ export const ko: Messages = {
     finer: '곱게 갈수록 숫자가', down: '작아짐', up: '커짐', step: '최소 단위', dose: '평소 원두량',
     addGrinder: '그라인더 추가', removeGrinder: '이 그라인더 빼기', grinderName: '이름', nth: (n) => `그라인더 ${n}`,
     confirmGrinder: (name) => `${name}을(를) 뺄까요? 샷 기록은 남아 있어요.`,
-    machine: '머신', canHeat: '추출 온도를 조절할 수 있어요', sound: '추출할 때 머신 소리 내기',
+    machine: '머신', canHeat: '추출 온도를 조절할 수 있어요', sound: '머신과 거품기 소리 내기',
     pre: '프리인퓨전', preText: '머신이 먼저 커피를 살짝 적신다면 그 초를 넣으세요. 시간을 평가할 때 빼고 계산해요. 아니면 0으로 두세요.',
     app: '앱', install: 'Kaimaki 설치', installIos: 'iPhone이나 iPad에서는 Safari의 공유를 누르고 ‘홈 화면에 추가’를 고르세요.',
     data: '내 데이터', local: '모든 기록은 이 브라우저에만 저장돼요. 사이트 데이터를 지우면 기록도 사라지니 백업해 두세요.',

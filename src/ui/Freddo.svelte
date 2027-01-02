@@ -7,7 +7,7 @@
   import { paint } from '../gl/gl';
   import portafilter from '../gl/portafilter.glsl?raw';
   import room from '../gl/room.glsl?raw';
-  import { machineSound } from '../lib/chime';
+  import { frotherSound, machineSound } from '../lib/chime';
   import { i18n } from '../lib/i18n.svelte';
   import { app } from '../lib/store.svelte';
   import { Timer } from '../lib/timer.svelte';
@@ -82,7 +82,11 @@
     rating = pulled ?? { seconds: (usual[0] + usual[1]) / 2, recipe: { ...recipe }, saved: null };
     index = -1;
   }
-  $effect(() => (timer.running && now === 'pull' && app.settings.sound ? machineSound(app.pre) : undefined));
+  $effect(() => {
+    if (!timer.running || !app.settings.sound) return;
+    if (now === 'pull') return machineSound(app.pre);
+    if (now === 'shake' || now === 'milk' || now === 'froth') return frotherSound(now === 'shake');
+  });
 
   let width = $state(390), height = $state(844);
   const wide = $derived(width / height > 0.9);

@@ -115,7 +115,7 @@ export const nl: Messages = {
     finer: 'Voor fijner malen gaat het getal', down: 'Omlaag', up: 'Omhoog', step: 'Kleinste stap', dose: 'Vaste dosis',
     addGrinder: 'Nog een molen', removeGrinder: 'Deze molen verwijderen', grinderName: 'Naam', nth: (n) => `Molen ${n}`,
     confirmGrinder: (name) => `${name} verwijderen? De shots blijven in je logboek.`,
-    machine: 'Machine', canHeat: 'Ik kan de temperatuur instellen', sound: 'Machinegeluid tijdens een shot',
+    machine: 'Machine', canHeat: 'Ik kan de temperatuur instellen', sound: 'Geluid van de machine en de schuimklopper',
     pre: 'Pre-infusie', preText: 'Als je machine de koffie eerst zacht nat maakt, vul dan die seconden in. Ze tellen niet mee als de app je tijd beoordeelt. Laat het anders op 0.',
     app: 'App', install: 'Kaimaki installeren', installIos: 'Op iPhone of iPad: tik in Safari op Deel en kies ‘Zet op beginscherm’.',
     data: 'Je gegevens', local: 'Alles staat alleen in deze browser. Als je de sitegegevens wist, ben je je logboek kwijt, dus bewaar een back-up.',

@@ -63,6 +63,24 @@ class DrinksViewModelTest {
         assertEquals("the espresso keeps its recipe", RECIPE, repository.now.bean!!.next)
     }
 
+    @Test fun `the frother is heard with the sound on, and stops with the clock`() {
+        val repository = FakeJournalRepository()
+        val viewModel = freddo(repository)
+        viewModel.setKind(FreddoKind.CAPPUCCINO)
+        fun froth(step: FreddoStep): List<String> {
+            signals.log.clear()
+            viewModel.begin()
+            while (viewModel.step != step) viewModel.next()
+            viewModel.startClock()
+            main.pass(40.0)
+            return signals.log.filter { "frother" in it }
+        }
+        assertEquals(emptyList<String>(), froth(FreddoStep.SHAKE))
+        repository.update { edit { copy(sound = true) } }
+        assertEquals(listOf("frother with ice", "frother off"), froth(FreddoStep.SHAKE))
+        assertEquals(listOf("frother", "frother off"), froth(FreddoStep.MILK))
+    }
+
     @Test fun `a shot of a few seconds was a mistake`() {
         val repository = FakeJournalRepository()
         val viewModel = freddo(repository)

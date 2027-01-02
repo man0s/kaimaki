@@ -96,7 +96,11 @@ class MainActivity : ComponentActivity() {
     override fun onStop() {
         super.onStop()
         // The timer goes on when you leave, but a phone in a pocket should not sound like a machine.
-        if (!isChangingConfigurations) (application as KaimakiApplication).container.signals.stopMachine()
+        if (isChangingConfigurations) return
+        with((application as KaimakiApplication).container.signals) {
+            stopMachine()
+            stopFrother()
+        }
     }
 
     private fun handle(intent: Intent) {

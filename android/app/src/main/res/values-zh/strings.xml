@@ -213,7 +213,7 @@
     <string name="setup_confirm_grinder">移除 %1$s？它的记录会保留。</string>
     <string name="setup_machine">咖啡机</string>
     <string name="setup_can_heat">我可以调节水温</string>
-    <string name="setup_sound">萃取时播放咖啡机的声音</string>
+    <string name="setup_sound">播放咖啡机和打泡器的声音</string>
     <string name="setup_pre">预浸泡</string>
     <string name="setup_pre_text">如果你的咖啡机会先轻轻浸湿咖啡，请填写秒数。应用判断时间时不会计入。没有的话保持 0。</string>
     <string name="setup_data">你的数据</string>

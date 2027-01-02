@@ -113,7 +113,7 @@ export const vi: Messages = {
     finer: 'Khi xay mịn hơn, con số', down: 'Giảm', up: 'Tăng', step: 'Nấc nhỏ nhất', dose: 'Liều thường dùng',
     addGrinder: 'Thêm cối xay', removeGrinder: 'Bỏ cối xay này', grinderName: 'Tên', nth: (n) => `Cối xay ${n}`,
     confirmGrinder: (name) => `Bỏ ${name}? Lịch sử vẫn còn trong nhật ký.`,
-    machine: 'Máy pha', canHeat: 'Tôi chỉnh được nhiệt độ', sound: 'Tiếng máy khi đang pha',
+    machine: 'Máy pha', canHeat: 'Tôi chỉnh được nhiệt độ', sound: 'Tiếng máy pha và que đánh bọt',
     pre: 'Ủ trước', preText: 'Nếu máy làm ướt cà phê nhẹ nhàng trước, hãy nhập số giây đó. Chúng không được tính khi ứng dụng đánh giá thời gian. Nếu không thì để 0.',
     app: 'Ứng dụng', install: 'Cài Kaimaki', installIos: 'Trên iPhone hoặc iPad, chạm Chia sẻ trong Safari rồi chọn “Thêm vào MH chính”.',
     data: 'Dữ liệu của bạn', local: 'Mọi thứ chỉ lưu trong trình duyệt này. Xóa dữ liệu trang sẽ mất nhật ký, nên hãy giữ bản sao.',

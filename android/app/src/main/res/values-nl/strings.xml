@@ -219,7 +219,7 @@
     <string name="setup_confirm_grinder">%1$s verwijderen? De shots blijven in je logboek.</string>
     <string name="setup_machine">Machine</string>
     <string name="setup_can_heat">Ik kan de temperatuur instellen</string>
-    <string name="setup_sound">Machinegeluid tijdens een shot</string>
+    <string name="setup_sound">Geluid van de machine en de schuimklopper</string>
     <string name="setup_pre">Pre-infusie</string>
     <string name="setup_pre_text">Als je machine de koffie eerst zacht nat maakt, vul dan die seconden in. Ze tellen niet mee als de app je tijd beoordeelt. Laat het anders op 0.</string>
     <string name="setup_data">Je gegevens</string>
